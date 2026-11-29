@@ -197,8 +197,8 @@ correct_prozone <- function(stdframe,
 #' * `"subtracted_3x"` — subtract 3× geometric mean
 #' * `"subtracted_10x"` — subtract 10× geometric mean
 #'
-#' The blank value is the geometric mean of the included blanks when all are
-#' > 0, the arithmetic mean when any is <= 0. Values that become <= 0 after
+#' The blank value is the geometric mean of the included blanks when all are positive,
+#' the arithmetic mean when any is <= 0. Values that become <= 0 after
 #' subtraction are kept (no floor); on the log path the offset from
 #' [compute_response_adjustment()] handles them. Subtraction is opt-in only.
 #'
@@ -382,7 +382,7 @@ validate_fixed_lower_asymptote <- function(fixed_a_result_raw, verbose = FALSE) 
 
 #' Full Preprocessing Pipeline for Standard Curve Data (mask-aware)
 #'
-#' Applies concentration computation, prozone correction, blank handling,
+#' Applies concentration computation, hook (prozone) handling, blank handling,
 #' and optional log10 response transform in the canonical order.
 #'
 #' @details
@@ -429,7 +429,25 @@ validate_fixed_lower_asymptote <- function(fixed_a_result_raw, verbose = FALSE) 
 #' @param blank_data Data frame of blanks, or NULL.
 #' @param blank_option Character. Blank handling method.
 #' @param is_log_independent Logical. Log10-transform concentration?
-#' @param apply_prozone Logical. Apply prozone correction?
+#' @param apply_prozone Logical. Deprecated in favour of `hook_handling`; used
+#'   only when `hook_handling` is NULL (TRUE -> `"correct"`, FALSE -> `"none"`).
+#' @param hook_handling Character, one of [HOOK_HANDLING], or NULL (resolved
+#'   from `apply_prozone` by [resolve_hook_handling()]).
+#'   * `"none"`: no correction, no masking.
+#'   * `"correct"`: [correct_prozone()] reflection (the legacy behaviour).
+#'   * `"mask"`: [apply_hook_mask()] on the raw response (plus the group
+#'     offset) before any other step. Masked levels get `include_col = FALSE`
+#'     and `exclusion_reason = "prozone"`; every later set-level statistic sees
+#'     them as masked.
+#' @param hook_noise Noise model for hook detection (see [detect_hook()]);
+#'   NULL = pooled replicate SD. Used only with `"mask"`.
+#' @param hook_mask_sd Numeric. Detection threshold in noise SDs (default 1).
+#' @param hook_mask_max_levels Integer. Cap on levels masked per curve; 0 = no
+#'   cap (default).
+#' @param hook_n_params Integer. Parameters of the largest model to be fitted;
+#'   sets the minimum-levels guard (default 5).
+#' @param curve_col Character. Curve column, so each curve of a multi-plate
+#'   group is examined separately for a hook.
 #' @param include_col Character. Name of the logical include/mask column on
 #'   `data` and `blank_data`. Absent on a frame = all its rows are included.
 #' @param response_adjustment List from [compute_response_adjustment()] for the
@@ -455,6 +473,9 @@ validate_fixed_lower_asymptote <- function(fixed_a_result_raw, verbose = FALSE) 
 #'     \item{`response_adjustment`}{The adjustment used (with `response_floor`
 #'       added); pass it to [transform_sample_response()] for samples and
 #'       controls.}
+#'     \item{`hook`}{With `hook_handling = "mask"`, the per-curve summary from
+#'       [hook_mask()] (with attributes `rule_version`, `hook_mask_sd`,
+#'       `hook_mask_max_levels`, `min_levels_kept`); otherwise NULL.}
 #'   }
 #' @export
 preprocess_standards <- function(data, antigen_settings, response_variable,
@@ -467,7 +488,15 @@ preprocess_standards <- function(data, antigen_settings, response_variable,
                                  include_col        = "included",
                                  response_adjustment = NULL,
                                  offset_delta       = 0.001,
+                                 hook_handling      = NULL,
+                                 hook_noise         = NULL,
+                                 hook_mask_sd       = 1,
+                                 hook_mask_max_levels = 0L,
+                                 hook_n_params      = 5L,
+                                 curve_col          = "curve_id",
                                  verbose            = FALSE) {
+
+  hook_handling <- resolve_hook_handling(hook_handling, apply_prozone)
 
   undiluted_sc <- antigen_settings$standard_curve_concentration
 
@@ -490,9 +519,27 @@ preprocess_standards <- function(data, antigen_settings, response_variable,
   data <- compute_concentration(data, undiluted_sc, independent_variable,
                                 is_log_concentration = is_log_independent)
 
+  # Hook masking: on the raw response (plus the group offset), before the
+  # blank operation, so every later set-level statistic sees the new masks.
+  hook_summary <- NULL
+  if (hook_handling == "mask") {
+    data <- apply_hook_mask(data, response_variable,
+                            is_log_response      = is_log_response,
+                            noise                = hook_noise,
+                            hook_mask_sd         = hook_mask_sd,
+                            hook_mask_max_levels = hook_mask_max_levels,
+                            n_params             = hook_n_params,
+                            curve_col            = curve_col,
+                            include_col          = include_col,
+                            offset = if (isTRUE(is_log_response))
+                                       response_adjustment$offset %||% 0 else 0)
+    hook_summary <- attr(data, "hook_summary")
+    attr(data, "hook_summary") <- NULL
+  }
+
   prozone_peak <- NA_real_
   prozone_logc <- NA_real_
-  if (apply_prozone) {
+  if (hook_handling == "correct") {
     data <- correct_prozone(stdframe = data, prop_diff = 0.1, dil_scale = 2,
                             response_variable    = response_variable,
                             independent_variable = independent_variable,
@@ -581,7 +628,8 @@ preprocess_standards <- function(data, antigen_settings, response_variable,
     is_log_response      = is_log_response,
     blank_option         = blank_option,
     is_log_concentration = is_log_independent,
-    apply_prozone        = apply_prozone
+    apply_prozone        = hook_handling == "correct",
+    hook_handling        = hook_handling
   )
 
   derived_stats <- list(
@@ -594,7 +642,14 @@ preprocess_standards <- function(data, antigen_settings, response_variable,
     blank_value               = adj$blank_value,
     response_offset           = offset,
     offset_delta              = adj$delta,
-    n_nonpositive             = adj$n_nonpositive
+    n_nonpositive             = adj$n_nonpositive,
+    hook_handling             = hook_handling,
+    n_hook_curves             = if (is.null(hook_summary)) NA_integer_ else
+                                  sum(hook_summary$hook_detected),
+    n_hook_masked_levels      = if (is.null(hook_summary)) NA_integer_ else
+                                  sum(hook_summary$n_masked),
+    n_hook_unresolved         = if (is.null(hook_summary)) NA_integer_ else
+                                  sum(hook_summary$unresolved)
   )
   adj$offset         <- offset
   adj$response_floor <- response_floor
@@ -602,7 +657,8 @@ preprocess_standards <- function(data, antigen_settings, response_variable,
   list(data = data, blanks = blanks_out,
        antigen_fit_options = antigen_fit_options,
        derived_stats = derived_stats,
-       response_adjustment = adj)
+       response_adjustment = adj,
+       hook = hook_summary)
 }
 
 

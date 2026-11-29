@@ -17,6 +17,12 @@ preprocess_standards(
   include_col = "included",
   response_adjustment = NULL,
   offset_delta = 0.001,
+  hook_handling = NULL,
+  hook_noise = NULL,
+  hook_mask_sd = 1,
+  hook_mask_max_levels = 0L,
+  hook_n_params = 5L,
+  curve_col = "curve_id",
   verbose = FALSE
 )
 }
@@ -37,7 +43,8 @@ preprocess_standards(
 
 \item{is_log_independent}{Logical. Log10-transform concentration?}
 
-\item{apply_prozone}{Logical. Apply prozone correction?}
+\item{apply_prozone}{Logical. Deprecated in favour of \code{hook_handling}; used
+only when \code{hook_handling} is NULL (TRUE -> \code{"correct"}, FALSE -> \code{"none"}).}
 
 \item{include_col}{Character. Name of the logical include/mask column on
 \code{data} and \code{blank_data}. Absent on a frame = all its rows are included.}
@@ -47,6 +54,31 @@ whole fit group (standards + controls + samples), or NULL to compute it
 from the standards alone.}
 
 \item{offset_delta}{Numeric. \code{delta} used when \code{response_adjustment} is NULL.}
+
+\item{hook_handling}{Character, one of \link{HOOK_HANDLING}, or NULL (resolved
+from \code{apply_prozone} by \code{\link[=resolve_hook_handling]{resolve_hook_handling()}}).
+\itemize{
+\item \code{"none"}: no correction, no masking.
+\item \code{"correct"}: \code{\link[=correct_prozone]{correct_prozone()}} reflection (the legacy behaviour).
+\item \code{"mask"}: \code{\link[=apply_hook_mask]{apply_hook_mask()}} on the raw response (plus the group
+offset) before any other step. Masked levels get \code{include_col = FALSE}
+and \code{exclusion_reason = "prozone"}; every later set-level statistic sees
+them as masked.
+}}
+
+\item{hook_noise}{Noise model for hook detection (see \code{\link[=detect_hook]{detect_hook()}});
+NULL = pooled replicate SD. Used only with \code{"mask"}.}
+
+\item{hook_mask_sd}{Numeric. Detection threshold in noise SDs (default 1).}
+
+\item{hook_mask_max_levels}{Integer. Cap on levels masked per curve; 0 = no
+cap (default).}
+
+\item{hook_n_params}{Integer. Parameters of the largest model to be fitted;
+sets the minimum-levels guard (default 5).}
+
+\item{curve_col}{Character. Curve column, so each curve of a multi-plate
+group is examined separately for a hook.}
 
 \item{verbose}{Logical.}
 }
@@ -68,10 +100,13 @@ included points: \code{blank_geomean}, \code{prozone_peak_response},
 \item{\code{response_adjustment}}{The adjustment used (with \code{response_floor}
 added); pass it to \code{\link[=transform_sample_response]{transform_sample_response()}} for samples and
 controls.}
+\item{\code{hook}}{With \code{hook_handling = "mask"}, the per-curve summary from
+\code{\link[=hook_mask]{hook_mask()}} (with attributes \code{rule_version}, \code{hook_mask_sd},
+\code{hook_mask_max_levels}, \code{min_levels_kept}); otherwise NULL.}
 }
 }
 \description{
-Applies concentration computation, prozone correction, blank handling,
+Applies concentration computation, hook (prozone) handling, blank handling,
 and optional log10 response transform in the canonical order.
 }
 \details{

@@ -11,7 +11,10 @@ new_study_params(
   blank_option = "ignored",
   persist_draws = FALSE,
   bayes_single_plate = FALSE,
-  noise_model = "constant"
+  noise_model = "constant",
+  hook_handling = NULL,
+  hook_mask_sd = 1,
+  hook_mask_max_levels = 0L
 )
 }
 \arguments{
@@ -21,8 +24,9 @@ Default TRUE.}
 \item{is_log_independent}{Logical. Log10-transform the concentration?
 Default TRUE.}
 
-\item{apply_prozone}{Logical. Apply prozone (hook effect) correction?
-Default TRUE.}
+\item{apply_prozone}{Logical. Legacy prozone (hook effect) correction flag.
+Used only when \code{hook_handling} is NULL: TRUE -> \code{"correct"},
+FALSE -> \code{"none"}. Default TRUE.}
 
 \item{blank_option}{Character. Blank handling method. One of
 \code{"ignored"}, \code{"included"}, \code{"subtracted"}, \code{"subtracted_3x"},
@@ -41,6 +45,15 @@ frequentist engine is always per-plate and ignores this flag.}
 \item{noise_model}{Character. Response noise model, one of \link{NOISE_MODELS}:
 \code{"constant"} (default) or \code{"add_prop"} (additive + proportional; see
 \code{\link[=noise_sd]{noise_sd()}}). Opt-in; recommended for absorbance (ELISA).}
+
+\item{hook_handling}{Character, one of \link{HOOK_HANDLING}, or NULL (resolved
+from \code{apply_prozone}). See \code{\link[=preprocess_standards]{preprocess_standards()}}.}
+
+\item{hook_mask_sd}{Numeric > 0. Hook detection threshold in noise SDs
+(default 1). Used with \code{hook_handling = "mask"}.}
+
+\item{hook_mask_max_levels}{Integer >= 0. Most standard levels masked per
+curve; 0 = no cap (default).}
 }
 \value{
 A named list of class \code{study_params}.
