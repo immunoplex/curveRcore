@@ -135,6 +135,17 @@ reference:
   - compute_log_response
   - correct_prozone
 
+- title: Hook (prozone) handling
+  desc: Detect the hook on each standard curve and mask the affected levels, or apply the legacy correction.
+  contents:
+  - HOOK_HANDLING
+  - HOOK_RULE_VERSION
+  - resolve_hook_handling
+  - detect_hook
+  - hook_mask
+  - apply_hook_mask
+  - hook_noise_rows
+
 - title: Response adjustment
   desc: One blank value and one offset for values <= 0 per fit group, shared by standards, controls and samples.
   contents:

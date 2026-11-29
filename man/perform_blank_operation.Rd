@@ -56,5 +56,8 @@ Performs one of five blank-handling strategies:
 }
 }
 \details{
-The blank value is the geometric mean of the included blanks when all are0, the arithmetic mean when any is <= 0. Values that become <= 0 aftersubtraction are kept (no floor); on the log path the offset fromcompute_response_adjustment() handles them. Subtraction is opt-in only.
+The blank value is the geometric mean of the included blanks when all are positive,
+the arithmetic mean when any is <= 0. Values that become <= 0 after
+subtraction are kept (no floor); on the log path the offset from
+\code{\link[=compute_response_adjustment]{compute_response_adjustment()}} handles them. Subtraction is opt-in only.
 }

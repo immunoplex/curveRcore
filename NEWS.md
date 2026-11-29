@@ -1,3 +1,42 @@
+# curveRcore 0.9.0
+
+## Hook (prozone) detection and masking
+
+* New `detect_hook()`, `hook_mask()` and `apply_hook_mask()`: the masking rule
+  measured in the upper-asymptote study. Per curve, the peak is the level with
+  the highest mean; a more concentrated level that falls more than
+  `hook_mask_sd` noise SDs below the peak is a hook; every level from the top
+  down through the least concentrated affected level is masked
+  (`included = FALSE`, `exclusion_reason = "prozone"`).
+  * Noise: the group noise model evaluated at the peak (`noise`, e.g. estimated
+    from the rows returned by the new `hook_noise_rows()`). Without it, the
+    pooled replicate SD over the peak and the levels just below it
+    (`replicate_levels`, default 3); this needs replicate wells, so with one
+    well per level nothing is detected and callers should pass the noise model.
+  * Parity: on the 2,912 curves of the upper-asymptote study, `detect_hook()`
+    with the study's noise reproduces its masks on 2,908 at 1 SD and 2,911 at
+    2 SD. The differences are curves with missing responses, which are now
+    dropped rather than averaged in.
+  * Guards: the peak is never masked; at least `max(min_levels, n_params + 1)`
+    levels stay (default 6); at least 2 levels at or below the peak must
+    exist. Optional cap `hook_mask_max_levels` (0 = no cap). A curve stopped by
+    the cap or a guard is flagged `unresolved`.
+  * Manual masks are honoured and never undone, and wells with no finite
+    response are not masked by the rule (`hook_mask(response_variable =)`).
+* New `HOOK_HANDLING` (`"none"`, `"correct"`, `"mask"`), `resolve_hook_handling()`
+  and `HOOK_RULE_VERSION`.
+* `preprocess_standards()` gains `hook_handling`, `hook_noise`, `hook_mask_sd`,
+  `hook_mask_max_levels`, `hook_n_params` and `curve_col`. With
+  `hook_handling = NULL` (default) the legacy `apply_prozone` decides
+  (TRUE -> `"correct"`, FALSE -> `"none"`), so existing calls reproduce
+  exactly. `"mask"` masks on the raw response before any other step and
+  returns the per-curve summary as `$hook`; `derived_stats` gains
+  `hook_handling`, `n_hook_curves`, `n_hook_masked_levels` and
+  `n_hook_unresolved`, and `antigen_fit_options` gains `hook_handling`.
+* `new_study_params()` gains `hook_handling`, `hook_mask_sd` (default 1) and
+  `hook_mask_max_levels` (default 0); `apply_prozone` is kept, set to
+  `hook_handling == "correct"`.
+
 # curveRcore 0.8.0
 
 ## Additive + proportional response noise model

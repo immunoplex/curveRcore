@@ -66,8 +66,15 @@ new_antigen_constraints <- function(antigen,
 #'   Default TRUE.
 #' @param is_log_independent Logical. Log10-transform the concentration?
 #'   Default TRUE.
-#' @param apply_prozone Logical. Apply prozone (hook effect) correction?
-#'   Default TRUE.
+#' @param apply_prozone Logical. Legacy prozone (hook effect) correction flag.
+#'   Used only when `hook_handling` is NULL: TRUE -> `"correct"`,
+#'   FALSE -> `"none"`. Default TRUE.
+#' @param hook_handling Character, one of [HOOK_HANDLING], or NULL (resolved
+#'   from `apply_prozone`). See [preprocess_standards()].
+#' @param hook_mask_sd Numeric > 0. Hook detection threshold in noise SDs
+#'   (default 1). Used with `hook_handling = "mask"`.
+#' @param hook_mask_max_levels Integer >= 0. Most standard levels masked per
+#'   curve; 0 = no cap (default).
 #' @param blank_option Character. Blank handling method. One of
 #'   `"ignored"`, `"included"`, `"subtracted"`, `"subtracted_3x"`,
 #'   `"subtracted_10x"`. Default `"ignored"`.
@@ -92,7 +99,10 @@ new_study_params <- function(is_log_response    = TRUE,
                              blank_option       = "ignored",
                              persist_draws      = FALSE,
                              bayes_single_plate = FALSE,
-                             noise_model        = "constant") {
+                             noise_model        = "constant",
+                             hook_handling      = NULL,
+                             hook_mask_sd       = 1,
+                             hook_mask_max_levels = 0L) {
 
   valid_blanks <- c("ignored", "included", "subtracted",
                     "subtracted_3x", "subtracted_10x")
@@ -100,6 +110,12 @@ new_study_params <- function(is_log_response    = TRUE,
     stop("blank_option must be one of: ", paste(valid_blanks, collapse = ", "))
   }
   noise_model <- check_noise_model(noise_model)
+  hook_handling <- resolve_hook_handling(hook_handling, apply_prozone)
+  stopifnot(is.numeric(hook_mask_sd), length(hook_mask_sd) == 1L,
+            is.finite(hook_mask_sd), hook_mask_sd > 0,
+            is.numeric(hook_mask_max_levels), length(hook_mask_max_levels) == 1L,
+            is.finite(hook_mask_max_levels), hook_mask_max_levels >= 0,
+            hook_mask_max_levels == round(hook_mask_max_levels))
   stopifnot(is.logical(is_log_response), is.logical(is_log_independent),
             is.logical(apply_prozone),
             is.logical(persist_draws),      length(persist_draws) == 1L,
@@ -108,7 +124,10 @@ new_study_params <- function(is_log_response    = TRUE,
   out <- list(
     is_log_response    = is_log_response,
     is_log_independent = is_log_independent,
-    apply_prozone      = apply_prozone,
+    apply_prozone      = hook_handling == "correct",
+    hook_handling      = hook_handling,
+    hook_mask_sd       = hook_mask_sd,
+    hook_mask_max_levels = as.integer(hook_mask_max_levels),
     blank_option       = blank_option,
     persist_draws      = persist_draws,
     bayes_single_plate = bayes_single_plate,
