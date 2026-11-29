@@ -12,7 +12,10 @@ new_study_params(
   blank_option = "ignored",
   persist_draws = FALSE,
   bayes_single_plate = FALSE,
-  noise_model = "constant"
+  noise_model = "constant",
+  hook_handling = NULL,
+  hook_mask_sd = 1,
+  hook_mask_max_levels = 0L
 )
 ```
 
@@ -28,7 +31,9 @@ new_study_params(
 
 - apply_prozone:
 
-  Logical. Apply prozone (hook effect) correction? Default TRUE.
+  Logical. Legacy prozone (hook effect) correction flag. Used only when
+  `hook_handling` is NULL: TRUE -\> `"correct"`, FALSE -\> `"none"`.
+  Default TRUE.
 
 - blank_option:
 
@@ -57,6 +62,23 @@ new_study_params(
   `"constant"` (default) or `"add_prop"` (additive + proportional; see
   [`noise_sd()`](https://immunoplex.github.io/curveRcore/reference/noise_sd.md)).
   Opt-in; recommended for absorbance (ELISA).
+
+- hook_handling:
+
+  Character, one of
+  [HOOK_HANDLING](https://immunoplex.github.io/curveRcore/reference/HOOK_HANDLING.md),
+  or NULL (resolved from `apply_prozone`). See
+  [`preprocess_standards()`](https://immunoplex.github.io/curveRcore/reference/preprocess_standards.md).
+
+- hook_mask_sd:
+
+  Numeric \> 0. Hook detection threshold in noise SDs (default 1). Used
+  with `hook_handling = "mask"`.
+
+- hook_mask_max_levels:
+
+  Integer \>= 0. Most standard levels masked per curve; 0 = no cap
+  (default).
 
 ## Value
 

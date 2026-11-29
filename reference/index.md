@@ -185,6 +185,26 @@ Data transforms applied before fitting.
 - [`correct_prozone()`](https://immunoplex.github.io/curveRcore/reference/correct_prozone.md)
   : Correct the Prozone (Hook) Effect
 
+## Hook (prozone) handling
+
+Detect the hook on each standard curve and mask the affected levels, or
+apply the legacy correction.
+
+- [`HOOK_HANDLING`](https://immunoplex.github.io/curveRcore/reference/HOOK_HANDLING.md)
+  : Hook (Prozone) Handling Modes
+- [`HOOK_RULE_VERSION`](https://immunoplex.github.io/curveRcore/reference/HOOK_RULE_VERSION.md)
+  : Version of the Hook Masking Rule
+- [`resolve_hook_handling()`](https://immunoplex.github.io/curveRcore/reference/resolve_hook_handling.md)
+  : Resolve the Hook Handling Mode
+- [`detect_hook()`](https://immunoplex.github.io/curveRcore/reference/detect_hook.md)
+  : Detect the Hook (Prozone) on Each Standard Curve
+- [`hook_mask()`](https://immunoplex.github.io/curveRcore/reference/hook_mask.md)
+  : Mask the Hook Levels Found by detect_hook()
+- [`apply_hook_mask()`](https://immunoplex.github.io/curveRcore/reference/apply_hook_mask.md)
+  : Detect and Mask the Hook in One Step
+- [`hook_noise_rows()`](https://immunoplex.github.io/curveRcore/reference/hook_noise_rows.md)
+  : Rows at or Below Each Curve's Peak
+
 ## Response adjustment
 
 One blank value and one offset for values \<= 0 per fit group, shared by

@@ -1,7 +1,7 @@
 # Full Preprocessing Pipeline for Standard Curve Data (mask-aware)
 
-Applies concentration computation, prozone correction, blank handling,
-and optional log10 response transform in the canonical order.
+Applies concentration computation, hook (prozone) handling, blank
+handling, and optional log10 response transform in the canonical order.
 
 ## Usage
 
@@ -19,6 +19,12 @@ preprocess_standards(
   include_col = "included",
   response_adjustment = NULL,
   offset_delta = 0.001,
+  hook_handling = NULL,
+  hook_noise = NULL,
+  hook_mask_sd = 1,
+  hook_mask_max_levels = 0L,
+  hook_n_params = 5L,
+  curve_col = "curve_id",
   verbose = FALSE
 )
 ```
@@ -59,7 +65,8 @@ preprocess_standards(
 
 - apply_prozone:
 
-  Logical. Apply prozone correction?
+  Logical. Deprecated in favour of `hook_handling`; used only when
+  `hook_handling` is NULL (TRUE -\> `"correct"`, FALSE -\> `"none"`).
 
 - include_col:
 
@@ -76,6 +83,50 @@ preprocess_standards(
 - offset_delta:
 
   Numeric. `delta` used when `response_adjustment` is NULL.
+
+- hook_handling:
+
+  Character, one of
+  [HOOK_HANDLING](https://immunoplex.github.io/curveRcore/reference/HOOK_HANDLING.md),
+  or NULL (resolved from `apply_prozone` by
+  [`resolve_hook_handling()`](https://immunoplex.github.io/curveRcore/reference/resolve_hook_handling.md)).
+
+  - `"none"`: no correction, no masking.
+
+  - `"correct"`:
+    [`correct_prozone()`](https://immunoplex.github.io/curveRcore/reference/correct_prozone.md)
+    reflection (the legacy behaviour).
+
+  - `"mask"`:
+    [`apply_hook_mask()`](https://immunoplex.github.io/curveRcore/reference/apply_hook_mask.md)
+    on the raw response (plus the group offset) before any other step.
+    Masked levels get `include_col = FALSE` and
+    `exclusion_reason = "prozone"`; every later set-level statistic sees
+    them as masked.
+
+- hook_noise:
+
+  Noise model for hook detection (see
+  [`detect_hook()`](https://immunoplex.github.io/curveRcore/reference/detect_hook.md));
+  NULL = pooled replicate SD. Used only with `"mask"`.
+
+- hook_mask_sd:
+
+  Numeric. Detection threshold in noise SDs (default 1).
+
+- hook_mask_max_levels:
+
+  Integer. Cap on levels masked per curve; 0 = no cap (default).
+
+- hook_n_params:
+
+  Integer. Parameters of the largest model to be fitted; sets the
+  minimum-levels guard (default 5).
+
+- curve_col:
+
+  Character. Curve column, so each curve of a multi-plate group is
+  examined separately for a hook.
 
 - verbose:
 
@@ -112,6 +163,13 @@ A named list:
   The adjustment used (with `response_floor` added); pass it to
   [`transform_sample_response()`](https://immunoplex.github.io/curveRcore/reference/transform_sample_response.md)
   for samples and controls.
+
+- `hook`:
+
+  With `hook_handling = "mask"`, the per-curve summary from
+  [`hook_mask()`](https://immunoplex.github.io/curveRcore/reference/hook_mask.md)
+  (with attributes `rule_version`, `hook_mask_sd`,
+  `hook_mask_max_levels`, `min_levels_kept`); otherwise NULL.
 
 ## Details
 

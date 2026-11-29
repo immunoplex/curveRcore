@@ -82,7 +82,8 @@ response floor.
 ## Details
 
 The blank value is the geometric mean of the included blanks when all
-are0, the arithmetic mean when any is \<= 0. Values that become \<= 0
-aftersubtraction are kept (no floor); on the log path the offset
-fromcompute_response_adjustment() handles them. Subtraction is opt-in
-only.
+are positive, the arithmetic mean when any is \<= 0. Values that become
+\<= 0 after subtraction are kept (no floor); on the log path the offset
+from
+[`compute_response_adjustment()`](https://immunoplex.github.io/curveRcore/reference/compute_response_adjustment.md)
+handles them. Subtraction is opt-in only.

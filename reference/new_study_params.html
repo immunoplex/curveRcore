@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Create Study-Level Fitting Parameters</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.8.0/R/settings.R" class="external-link"><code>R/settings.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/R/settings.R" class="external-link"><code>R/settings.R</code></a></small>
       <div class="d-none name"><code>new_study_params.Rd</code></div>
     </div>
 
@@ -50,7 +50,10 @@
 <span>  blank_option <span class="op">=</span> <span class="st">"ignored"</span>,</span>
 <span>  persist_draws <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  bayes_single_plate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  noise_model <span class="op">=</span> <span class="st">"constant"</span></span>
+<span>  noise_model <span class="op">=</span> <span class="st">"constant"</span>,</span>
+<span>  hook_handling <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  hook_mask_sd <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  hook_mask_max_levels <span class="op">=</span> <span class="fl">0L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -69,8 +72,9 @@ Default TRUE.</p></dd>
 
 
 <dt id="arg-apply-prozone">apply_prozone<a class="anchor" aria-label="anchor" href="#arg-apply-prozone"></a></dt>
-<dd><p>Logical. Apply prozone (hook effect) correction?
-Default TRUE.</p></dd>
+<dd><p>Logical. Legacy prozone (hook effect) correction flag.
+Used only when <code>hook_handling</code> is NULL: TRUE -&gt; <code>"correct"</code>,
+FALSE -&gt; <code>"none"</code>. Default TRUE.</p></dd>
 
 
 <dt id="arg-blank-option">blank_option<a class="anchor" aria-label="anchor" href="#arg-blank-option"></a></dt>
@@ -97,6 +101,21 @@ frequentist engine is always per-plate and ignores this flag.</p></dd>
 <dd><p>Character. Response noise model, one of <a href="NOISE_MODELS.html">NOISE_MODELS</a>:
 <code>"constant"</code> (default) or <code>"add_prop"</code> (additive + proportional; see
 <code><a href="noise_sd.html">noise_sd()</a></code>). Opt-in; recommended for absorbance (ELISA).</p></dd>
+
+
+<dt id="arg-hook-handling">hook_handling<a class="anchor" aria-label="anchor" href="#arg-hook-handling"></a></dt>
+<dd><p>Character, one of <a href="HOOK_HANDLING.html">HOOK_HANDLING</a>, or NULL (resolved
+from <code>apply_prozone</code>). See <code><a href="preprocess_standards.html">preprocess_standards()</a></code>.</p></dd>
+
+
+<dt id="arg-hook-mask-sd">hook_mask_sd<a class="anchor" aria-label="anchor" href="#arg-hook-mask-sd"></a></dt>
+<dd><p>Numeric &gt; 0. Hook detection threshold in noise SDs
+(default 1). Used with <code>hook_handling = "mask"</code>.</p></dd>
+
+
+<dt id="arg-hook-mask-max-levels">hook_mask_max_levels<a class="anchor" aria-label="anchor" href="#arg-hook-mask-max-levels"></a></dt>
+<dd><p>Integer &gt;= 0. Most standard levels masked per
+curve; 0 = no cap (default).</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,9 +33,26 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.8.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.0" id="curvercore-090">curveRcore 0.9.0<a class="anchor" aria-label="anchor" href="#curvercore-090"></a></h2>
+<div class="section level3">
+<h3 id="hook-prozone-detection-and-masking-0-9-0">Hook (prozone) detection and masking<a class="anchor" aria-label="anchor" href="#hook-prozone-detection-and-masking-0-9-0"></a></h3>
+<ul><li>New <code><a href="../reference/detect_hook.html">detect_hook()</a></code>, <code><a href="../reference/hook_mask.html">hook_mask()</a></code> and <code><a href="../reference/apply_hook_mask.html">apply_hook_mask()</a></code>: the masking rule measured in the upper-asymptote study. Per curve, the peak is the level with the highest mean; a more concentrated level that falls more than <code>hook_mask_sd</code> noise SDs below the peak is a hook; every level from the top down through the least concentrated affected level is masked (<code>included = FALSE</code>, <code>exclusion_reason = "prozone"</code>).
+<ul><li>Noise: the group noise model evaluated at the peak (<code>noise</code>, e.g. estimated from the rows returned by the new <code><a href="../reference/hook_noise_rows.html">hook_noise_rows()</a></code>). Without it, the pooled replicate SD over the peak and the levels just below it (<code>replicate_levels</code>, default 3); this needs replicate wells, so with one well per level nothing is detected and callers should pass the noise model.</li>
+<li>Parity: on the 2,912 curves of the upper-asymptote study, <code><a href="../reference/detect_hook.html">detect_hook()</a></code> with the study’s noise reproduces its masks on 2,908 at 1 SD and 2,911 at 2 SD. The differences are curves with missing responses, which are now dropped rather than averaged in.</li>
+<li>Guards: the peak is never masked; at least <code>max(min_levels, n_params + 1)</code> levels stay (default 6); at least 2 levels at or below the peak must exist. Optional cap <code>hook_mask_max_levels</code> (0 = no cap). A curve stopped by the cap or a guard is flagged <code>unresolved</code>.</li>
+<li>Manual masks are honoured and never undone, and wells with no finite response are not masked by the rule (<code>hook_mask(response_variable =)</code>).</li>
+</ul></li>
+<li>New <code>HOOK_HANDLING</code> (<code>"none"</code>, <code>"correct"</code>, <code>"mask"</code>), <code><a href="../reference/resolve_hook_handling.html">resolve_hook_handling()</a></code> and <code>HOOK_RULE_VERSION</code>.</li>
+<li>
+<code><a href="../reference/preprocess_standards.html">preprocess_standards()</a></code> gains <code>hook_handling</code>, <code>hook_noise</code>, <code>hook_mask_sd</code>, <code>hook_mask_max_levels</code>, <code>hook_n_params</code> and <code>curve_col</code>. With <code>hook_handling = NULL</code> (default) the legacy <code>apply_prozone</code> decides (TRUE -&gt; <code>"correct"</code>, FALSE -&gt; <code>"none"</code>), so existing calls reproduce exactly. <code>"mask"</code> masks on the raw response before any other step and returns the per-curve summary as <code>$hook</code>; <code>derived_stats</code> gains <code>hook_handling</code>, <code>n_hook_curves</code>, <code>n_hook_masked_levels</code> and <code>n_hook_unresolved</code>, and <code>antigen_fit_options</code> gains <code>hook_handling</code>.</li>
+<li>
+<code><a href="../reference/new_study_params.html">new_study_params()</a></code> gains <code>hook_handling</code>, <code>hook_mask_sd</code> (default 1) and <code>hook_mask_max_levels</code> (default 0); <code>apply_prozone</code> is kept, set to <code>hook_handling == "correct"</code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.0" id="curvercore-080">curveRcore 0.8.0<a class="anchor" aria-label="anchor" href="#curvercore-080"></a></h2>
 <div class="section level3">

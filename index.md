@@ -86,7 +86,8 @@ result <- preprocess_standards(
   blank_option         = "subtracted",   # "ignored" | "included" | "subtracted"
                                          # "subtracted_3x" | "subtracted_10x"
   is_log_independent   = TRUE,
-  apply_prozone        = TRUE,
+  hook_handling        = "mask",         # "none" | "correct" | "mask"
+  hook_noise           = NULL,           # group noise model; NULL = replicate SD
   include_col          = "included"      # optional logical mask column
 )
 
@@ -146,7 +147,7 @@ ac <- new_antigen_constraints(
 sp <- new_study_params(
   is_log_response    = TRUE,
   is_log_independent = TRUE,
-  apply_prozone      = TRUE,
+  hook_handling      = "mask",   # detect the hook, mask the affected levels
   blank_option       = "subtracted"
 )
 

@@ -296,8 +296,9 @@ returns a named list:
 |----|----|
 | `data` | All standard rows, transformed, carrying `included`, the log₁₀ `concentration`, the model-space response, and a pristine `assay_response_raw`. |
 | `blanks` | All blank rows, transformed onto the *standards’* response floor, with `included` and `assay_response_raw`; `NULL` when no blanks were supplied. |
-| `antigen_fit_options` | Record of the options used (`is_log_response`, `blank_option`, `is_log_concentration`, `apply_prozone`). |
-| `derived_stats` | The set-level statistics computed from the included points: `blank_geomean`, `prozone_peak_response`, `prozone_logc_at_peak`, `response_floor`, `min_included_concentration`. |
+| `antigen_fit_options` | Record of the options used (`is_log_response`, `blank_option`, `is_log_concentration`, `apply_prozone`, `hook_handling`). |
+| `derived_stats` | The set-level statistics computed from the included points: `blank_geomean`, `prozone_peak_response`, `prozone_logc_at_peak`, `response_floor`, `min_included_concentration`, and the hook counts (`n_hook_curves`, `n_hook_masked_levels`, `n_hook_unresolved`). |
+| `hook` | With `hook_handling = "mask"`, one row per curve from [`hook_mask()`](https://immunoplex.github.io/curveRcore/reference/hook_mask.md): whether a hook was detected, the peak level, the drop in noise SDs, the levels masked, and whether a cap or guard stopped the rule. `NULL` otherwise. |
 
 The two frames and the raw/model-space response columns are exactly what
 the batch worker persists into the `calib_standards` / `calib_blanks`

@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.8.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@
       <h1>Getting Started with curveRcore</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.8.0/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
       <div class="d-none name"><code>getting-started.Rmd</code></div>
     </div>
 
@@ -443,14 +443,23 @@ floor, with <code>included</code> and <code>assay_response_raw</code>;
 <td><code>antigen_fit_options</code></td>
 <td>Record of the options used (<code>is_log_response</code>,
 <code>blank_option</code>, <code>is_log_concentration</code>,
-<code>apply_prozone</code>).</td>
+<code>apply_prozone</code>, <code>hook_handling</code>).</td>
 </tr>
 <tr class="even">
 <td><code>derived_stats</code></td>
 <td>The set-level statistics computed from the included points:
 <code>blank_geomean</code>, <code>prozone_peak_response</code>,
 <code>prozone_logc_at_peak</code>, <code>response_floor</code>,
-<code>min_included_concentration</code>.</td>
+<code>min_included_concentration</code>, and the hook counts
+(<code>n_hook_curves</code>, <code>n_hook_masked_levels</code>,
+<code>n_hook_unresolved</code>).</td>
+</tr>
+<tr class="odd">
+<td><code>hook</code></td>
+<td>With <code>hook_handling = "mask"</code>, one row per curve from
+<code><a href="../reference/hook_mask.html">hook_mask()</a></code>: whether a hook was detected, the peak level,
+the drop in noise SDs, the levels masked, and whether a cap or guard
+stopped the rule. <code>NULL</code> otherwise.</td>
 </tr>
 </tbody>
 </table>
