@@ -103,6 +103,7 @@ reference:
   contents:
   - assess_model_eligibility
   - select_best_eligible
+  - model_n_params
 
 - title: Detection & Quantification Limits
   desc: LOD, MDC, RDL, and shape-LOQ functions.
