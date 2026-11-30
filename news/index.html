@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,17 @@
       <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.10.0" id="curvercore-0100">curveRcore 0.10.0<a class="anchor" aria-label="anchor" href="#curvercore-0100"></a></h2>
+<div class="section level3">
+<h3 id="tie-rule-for-model-selection-parsimony-0-10-0">Tie rule for model selection (parsimony)<a class="anchor" aria-label="anchor" href="#tie-rule-for-model-selection-parsimony-0-10-0"></a></h3>
+<ul><li>
+<code><a href="../reference/select_best_eligible.html">select_best_eligible()</a></code> gains an optional tie rule: <code>tie_threshold</code>, <code>tie_pointwise</code>, <code>tie_se_mult</code> (default 2) and <code>n_params</code>. An eligible model whose ranking score is within <code>tie_threshold</code> of the best eligible score, or within <code>tie_se_mult</code> standard errors of the paired difference (from the pointwise contributions, as <code>loo::loo_compare()</code> computes it), is tied with it; among tied models the one with the fewest parameters is chosen, then the better score. The rule only ever moves the choice to a simpler model. Without <code>tie_threshold</code> (the default) selection is unchanged, so curveRfreq’s AIC selection is unaffected.</li>
+<li>Origin: curveRbayes LOO scores of four eligible models within 0.7 elpd of each other (far inside their standard errors), where the top model flipped between logistic5 and loglogistic5 when the chains were perturbed (here by changing the units of the concentration axis), moving back-calculated concentrations by up to 0.45 log10 near the ends of the curve.</li>
+<li>The result gains <code>best_by_score</code> (the top score before the rule), <code>tied_models</code> and <code>tie_table</code> (<code>model_name</code>, <code>score</code>, <code>gap</code>, <code>se_gap</code>, <code>n_params</code>, <code>tied</code>); with the rule the criterion label gets <code>+parsimony</code>.</li>
+<li>New <code><a href="../reference/model_n_params.html">model_n_params()</a></code>: 4 for <code>logistic4</code>, <code>loglogistic4</code>, <code>gompertz4</code>; 5 for <code>logistic5</code>, <code>loglogistic5</code>.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.0" id="curvercore-090">curveRcore 0.9.0<a class="anchor" aria-label="anchor" href="#curvercore-090"></a></h2>
 <div class="section level3">

@@ -13,7 +13,7 @@ and records fallback = TRUE in the selection."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,7 +56,11 @@ and records <code>fallback = TRUE</code> in the selection.</p>
 <span>  <span class="va">assessments</span>,</span>
 <span>  <span class="va">ranking_scores</span>,</span>
 <span>  criterion <span class="op">=</span> <span class="st">"AIC+eligibility"</span>,</span>
-<span>  higher_is_better <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  higher_is_better <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  tie_threshold <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  tie_pointwise <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  tie_se_mult <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  n_params <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -84,6 +88,32 @@ e.g. <code>"AIC+eligibility"</code> or <code>"LOO+eligibility"</code>.</p></dd>
 <dd><p>Logical.  If TRUE, higher <code>ranking_scores</code> are
 preferred (use for LOO elpd).  Default FALSE (use for AIC).</p></dd>
 
+
+<dt id="arg-tie-threshold">tie_threshold<a class="anchor" aria-label="anchor" href="#arg-tie-threshold"></a></dt>
+<dd><p>Numeric or NULL (default: no tie rule).  When set, an
+eligible model whose score is within <code>tie_threshold</code> of the best eligible
+score counts as tied with it, and among tied models the one with the
+fewest parameters is chosen (then the better score).  On the score's own
+scale: elpd units for LOO (curveRbayes uses 4), AIC units for AIC.</p></dd>
+
+
+<dt id="arg-tie-pointwise">tie_pointwise<a class="anchor" aria-label="anchor" href="#arg-tie-pointwise"></a></dt>
+<dd><p>Named list (by model) of pointwise score contributions
+(for LOO: each observation's elpd), or NULL.  When given, a model also
+counts as tied when its gap to the best is within <code>tie_se_mult</code> standard
+errors of the paired difference, <code>sqrt(n) * sd(pointwise_m - pointwise_best)</code>
+(the standard error <code>loo::loo_compare()</code> reports).</p></dd>
+
+
+<dt id="arg-tie-se-mult">tie_se_mult<a class="anchor" aria-label="anchor" href="#arg-tie-se-mult"></a></dt>
+<dd><p>Numeric.  Standard errors for the paired-difference tie
+test.  Default 2.</p></dd>
+
+
+<dt id="arg-n-params">n_params<a class="anchor" aria-label="anchor" href="#arg-n-params"></a></dt>
+<dd><p>Named integer vector (by model) of parameter counts, or
+NULL to use <code><a href="model_n_params.html">model_n_params()</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -105,6 +135,18 @@ preferred (use for LOO elpd).  Default FALSE (use for AIC).</p></dd>
 <dt>eligible_models</dt>
 <dd><p>Character vector of eligible model names.</p></dd>
 
+<dt>best_by_score</dt>
+<dd><p>The top-scoring eligible model (before the tie
+rule; equals <code>best_model_name</code> without it).</p></dd>
+
+<dt>tied_models</dt>
+<dd><p>Models tied with <code>best_by_score</code> (including it);
+NULL without the tie rule.</p></dd>
+
+<dt>tie_table</dt>
+<dd><p>Data frame: <code>model_name</code>, <code>score</code>, <code>gap</code>, <code>se_gap</code>,
+<code>n_params</code>, <code>tied</code>; NULL without the tie rule.</p></dd>
+
 
 </dl></div>
     <div class="section level2">
@@ -113,6 +155,20 @@ preferred (use for LOO elpd).  Default FALSE (use for AIC).</p></dd>
 (ranking by AIC) and curveRbayes (ranking by LOO elpd).  The <code>aic_selection</code>
 or <code>loo_selection</code> objects computed by the framework-specific functions are
 passed through unchanged and augmented with eligibility information.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="tie-rule-parsimony-">Tie rule (parsimony)<a class="anchor" aria-label="anchor" href="#tie-rule-parsimony-"></a></h2>
+
+
+<p>A ranking score separates models only when the difference is larger than
+its own uncertainty.  For LOO, differences in elpd below about 4 are small
+and their normal-approximation standard error is unreliable (Sivula,
+Magnusson, Matamoros &amp; Vehtari 2022; Vehtari, Gelman &amp; Gabry 2017), and a
+difference within 2 standard errors is not resolved.  Picking the top score
+among such "virtual ties" lets Monte Carlo noise choose the model.  With
+the tie rule the simplest tied model is chosen instead, the way AIC's
+parameter penalty favours the simpler of two models that fit equally well.
+The rule only ever moves the choice to a model with fewer parameters.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

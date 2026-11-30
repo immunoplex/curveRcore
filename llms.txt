@@ -439,6 +439,8 @@ Model gating and best-model selection.
   : Assess Model Eligibility for Quantification
 - [`select_best_eligible()`](https://immunoplex.github.io/curveRcore/reference/select_best_eligible.md)
   : Select the Best Eligible Model
+- [`model_n_params()`](https://immunoplex.github.io/curveRcore/reference/model_n_params.md)
+  : Number of Parameters of a Calibration Model
 
 ## Detection & Quantification Limits
 
