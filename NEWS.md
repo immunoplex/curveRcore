@@ -1,3 +1,27 @@
+# curveRcore 0.10.0
+
+## Tie rule for model selection (parsimony)
+
+* `select_best_eligible()` gains an optional tie rule: `tie_threshold`,
+  `tie_pointwise`, `tie_se_mult` (default 2) and `n_params`. An eligible model
+  whose ranking score is within `tie_threshold` of the best eligible score, or
+  within `tie_se_mult` standard errors of the paired difference (from the
+  pointwise contributions, as `loo::loo_compare()` computes it), is tied with
+  it; among tied models the one with the fewest parameters is chosen, then the
+  better score. The rule only ever moves the choice to a simpler model.
+  Without `tie_threshold` (the default) selection is unchanged, so curveRfreq's
+  AIC selection is unaffected.
+* Origin: curveRbayes LOO scores of four eligible models within 0.7 elpd of
+  each other (far inside their standard errors), where the top model flipped
+  between logistic5 and loglogistic5 when the chains were perturbed (here by
+  changing the units of the concentration axis), moving back-calculated
+  concentrations by up to 0.45 log10 near the ends of the curve.
+* The result gains `best_by_score` (the top score before the rule),
+  `tied_models` and `tie_table` (`model_name`, `score`, `gap`, `se_gap`,
+  `n_params`, `tied`); with the rule the criterion label gets `+parsimony`.
+* New `model_n_params()`: 4 for `logistic4`, `loglogistic4`, `gompertz4`; 5
+  for `logistic5`, `loglogistic5`.
+
 # curveRcore 0.9.0
 
 ## Hook (prozone) detection and masking

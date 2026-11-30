@@ -8,7 +8,11 @@ select_best_eligible(
   assessments,
   ranking_scores,
   criterion = "AIC+eligibility",
-  higher_is_better = FALSE
+  higher_is_better = FALSE,
+  tie_threshold = NULL,
+  tie_pointwise = NULL,
+  tie_se_mult = 2,
+  n_params = NULL
 )
 }
 \arguments{
@@ -24,6 +28,24 @@ e.g. \code{"AIC+eligibility"} or \code{"LOO+eligibility"}.}
 
 \item{higher_is_better}{Logical.  If TRUE, higher \code{ranking_scores} are
 preferred (use for LOO elpd).  Default FALSE (use for AIC).}
+
+\item{tie_threshold}{Numeric or NULL (default: no tie rule).  When set, an
+eligible model whose score is within \code{tie_threshold} of the best eligible
+score counts as tied with it, and among tied models the one with the
+fewest parameters is chosen (then the better score).  On the score's own
+scale: elpd units for LOO (curveRbayes uses 4), AIC units for AIC.}
+
+\item{tie_pointwise}{Named list (by model) of pointwise score contributions
+(for LOO: each observation's elpd), or NULL.  When given, a model also
+counts as tied when its gap to the best is within \code{tie_se_mult} standard
+errors of the paired difference, \code{sqrt(n) * sd(pointwise_m - pointwise_best)}
+(the standard error \code{loo::loo_compare()} reports).}
+
+\item{tie_se_mult}{Numeric.  Standard errors for the paired-difference tie
+test.  Default 2.}
+
+\item{n_params}{Named integer vector (by model) of parameter counts, or
+NULL to use \code{\link[=model_n_params]{model_n_params()}}.}
 }
 \value{
 A named list with:
@@ -34,6 +56,12 @@ A named list with:
 \item{fallback_reason}{Character. Describes why fallback occurred.}
 \item{assessments}{The full list of \code{\link[=assess_model_eligibility]{assess_model_eligibility()}} outputs.}
 \item{eligible_models}{Character vector of eligible model names.}
+\item{best_by_score}{The top-scoring eligible model (before the tie
+rule; equals \code{best_model_name} without it).}
+\item{tied_models}{Models tied with \code{best_by_score} (including it);
+NULL without the tie rule.}
+\item{tie_table}{Data frame: \code{model_name}, \code{score}, \code{gap}, \code{se_gap},
+\code{n_params}, \code{tied}; NULL without the tie rule.}
 }
 }
 \description{
@@ -48,3 +76,16 @@ This function is the shared selection layer used by both curveRfreq
 or \code{loo_selection} objects computed by the framework-specific functions are
 passed through unchanged and augmented with eligibility information.
 }
+\section{Tie rule (parsimony)}{
+
+A ranking score separates models only when the difference is larger than
+its own uncertainty.  For LOO, differences in elpd below about 4 are small
+and their normal-approximation standard error is unreliable (Sivula,
+Magnusson, Matamoros & Vehtari 2022; Vehtari, Gelman & Gabry 2017), and a
+difference within 2 standard errors is not resolved.  Picking the top score
+among such "virtual ties" lets Monte Carlo noise choose the model.  With
+the tie rule the simplest tied model is chosen instead, the way AIC's
+parameter penalty favours the simpler of two models that fit equally well.
+The rule only ever moves the choice to a model with fewer parameters.
+}
+
