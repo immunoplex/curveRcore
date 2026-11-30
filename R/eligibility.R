@@ -274,6 +274,31 @@ assess_model_eligibility <- function(model_name,
 #'   e.g. `"AIC+eligibility"` or `"LOO+eligibility"`.
 #' @param higher_is_better Logical.  If TRUE, higher `ranking_scores` are
 #'   preferred (use for LOO elpd).  Default FALSE (use for AIC).
+#' @param tie_threshold Numeric or NULL (default: no tie rule).  When set, an
+#'   eligible model whose score is within `tie_threshold` of the best eligible
+#'   score counts as tied with it, and among tied models the one with the
+#'   fewest parameters is chosen (then the better score).  On the score's own
+#'   scale: elpd units for LOO (curveRbayes uses 4), AIC units for AIC.
+#' @param tie_pointwise Named list (by model) of pointwise score contributions
+#'   (for LOO: each observation's elpd), or NULL.  When given, a model also
+#'   counts as tied when its gap to the best is within `tie_se_mult` standard
+#'   errors of the paired difference, `sqrt(n) * sd(pointwise_m - pointwise_best)`
+#'   (the standard error `loo::loo_compare()` reports).
+#' @param tie_se_mult Numeric.  Standard errors for the paired-difference tie
+#'   test.  Default 2.
+#' @param n_params Named integer vector (by model) of parameter counts, or
+#'   NULL to use [model_n_params()].
+#'
+#' @section Tie rule (parsimony):
+#' A ranking score separates models only when the difference is larger than
+#' its own uncertainty.  For LOO, differences in elpd below about 4 are small
+#' and their normal-approximation standard error is unreliable (Sivula,
+#' Magnusson, Matamoros & Vehtari 2022; Vehtari, Gelman & Gabry 2017), and a
+#' difference within 2 standard errors is not resolved.  Picking the top score
+#' among such "virtual ties" lets Monte Carlo noise choose the model.  With
+#' the tie rule the simplest tied model is chosen instead, the way AIC's
+#' parameter penalty favours the simpler of two models that fit equally well.
+#' The rule only ever moves the choice to a model with fewer parameters.
 #'
 #' @return A named list with:
 #'   \describe{
@@ -283,14 +308,26 @@ assess_model_eligibility <- function(model_name,
 #'     \item{fallback_reason}{Character. Describes why fallback occurred.}
 #'     \item{assessments}{The full list of [assess_model_eligibility()] outputs.}
 #'     \item{eligible_models}{Character vector of eligible model names.}
+#'     \item{best_by_score}{The top-scoring eligible model (before the tie
+#'       rule; equals `best_model_name` without it).}
+#'     \item{tied_models}{Models tied with `best_by_score` (including it);
+#'       NULL without the tie rule.}
+#'     \item{tie_table}{Data frame: `model_name`, `score`, `gap`, `se_gap`,
+#'       `n_params`, `tied`; NULL without the tie rule.}
 #'   }
 #'
 #' @export
 select_best_eligible <- function(assessments,
                                  ranking_scores,
                                  criterion        = "AIC+eligibility",
-                                 higher_is_better = FALSE) {
+                                 higher_is_better = FALSE,
+                                 tie_threshold    = NULL,
+                                 tie_pointwise    = NULL,
+                                 tie_se_mult      = 2,
+                                 n_params         = NULL) {
 
+  tie_table <- NULL
+  best_by_score <- NA_character_
   if (length(assessments) == 0L) {
     return(list(
       best_model_name = NA_character_,
@@ -324,6 +361,15 @@ select_best_eligible <- function(assessments,
         names(which.min(eligible_scores))
       is_fallback  <- FALSE
       fallback_msg <- ""
+      best_by_score <- best_name
+      if (!is.null(tie_threshold)) {
+        tie <- resolve_score_ties(eligible_scores, best_name, higher_is_better,
+                                  tie_threshold, tie_pointwise, tie_se_mult,
+                                  n_params)
+        best_name  <- tie$best_model_name
+        tie_table  <- tie$tie_table
+        criterion  <- paste0(criterion, "+parsimony")
+      }
     }
 
     # -- Fallback path: no eligible model -------------------------------------
@@ -390,6 +436,65 @@ select_best_eligible <- function(assessments,
     fallback        = is_fallback,
     fallback_reason = fallback_msg,
     assessments     = assessments,
-    eligible_models = eligible_names
+    eligible_models = eligible_names,
+    best_by_score   = if (is.na(best_by_score)) best_name else best_by_score,
+    tied_models     = if (!is.null(tie_table)) tie_table$model_name[tie_table$tied] else NULL,
+    tie_table       = tie_table
   )
+}
+
+
+#' Number of Parameters of a Calibration Model
+#'
+#' Mean-function parameters of the canonical model forms: 4 for `logistic4`,
+#' `loglogistic4` and `gompertz4`, 5 for `logistic5` and `loglogistic5`.
+#' Other names: the trailing digit, else NA.
+#'
+#' @param model_name Character vector.
+#' @return Integer vector, named by model.
+#' @export
+model_n_params <- function(model_name) {
+  known <- c(logistic4 = 4L, loglogistic4 = 4L, gompertz4 = 4L,
+             logistic5 = 5L, loglogistic5 = 5L)
+  out <- unname(known[model_name])
+  miss <- is.na(out)
+  if (any(miss)) {
+    tail_digits <- regmatches(model_name[miss], regexpr("[0-9]+$", model_name[miss]))
+    d <- rep(NA_integer_, sum(miss))
+    d[grepl("[0-9]$", model_name[miss])] <- as.integer(tail_digits)
+    out[miss] <- d
+  }
+  stats::setNames(as.integer(out), model_name)
+}
+
+
+# Tie rule used by select_best_eligible(): among the models whose score is not
+# resolved from the best's (gap < tie_threshold, or within tie_se_mult SEs of
+# the paired difference), take the fewest parameters, then the better score.
+resolve_score_ties <- function(scores, best_name, higher_is_better,
+                               tie_threshold, tie_pointwise = NULL,
+                               tie_se_mult = 2, n_params = NULL) {
+  nm  <- names(scores)
+  gap <- if (higher_is_better) scores[[best_name]] - scores else scores - scores[[best_name]]
+  se  <- vapply(nm, function(m) {
+    if (identical(m, best_name)) return(0)
+    pb <- tie_pointwise[[best_name]]; pm <- tie_pointwise[[m]]
+    if (is.null(pb) || is.null(pm) || length(pb) != length(pm) || length(pb) < 2L)
+      return(NA_real_)
+    sqrt(length(pb)) * stats::sd(pm - pb)
+  }, numeric(1))
+  np <- if (is.null(n_params)) model_n_params(nm) else
+    stats::setNames(as.integer(n_params[nm]), nm)
+  tied <- gap < tie_threshold | (is.finite(se) & gap < tie_se_mult * se)
+  tied[nm == best_name] <- TRUE
+  cand <- nm[tied & !is.na(np)]
+  if (!length(cand)) cand <- best_name
+  fewest <- cand[np[cand] == min(np[cand])]
+  pick <- fewest[order(gap[fewest])][1L]
+  tt <- data.frame(model_name = nm, score = unname(scores), gap = unname(gap),
+                   se_gap = unname(se), n_params = unname(np), tied = unname(tied),
+                   stringsAsFactors = FALSE)
+  tt <- tt[order(tt$gap), , drop = FALSE]
+  rownames(tt) <- NULL
+  list(best_model_name = pick, tie_table = tt)
 }
