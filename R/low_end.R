@@ -231,7 +231,7 @@ low_end_mask <- function(data, flags, n_params = 5L, min_levels = 5L,
   cv  <- .hook_curve(data, curve_col)
   dil <- round(as.numeric(data[[dilution_col]]), 6)
   keep_min <- max(as.integer(min_levels), as.integer(n_params) + 1L)
-  flags$masked <- FALSE; flags$guard <- "none"
+  flags$masked <- rep(FALSE, nrow(flags)); flags$guard <- rep("none", nrow(flags))
   for (cid in unique(flags$curve_id)) {
     fi <- which(flags$curve_id == cid)
     n_lv <- length(unique(dil[cv == cid & inc0 & is.finite(dil)]))
@@ -269,7 +269,7 @@ apply_low_end <- function(data, response_variable, is_log_response = TRUE,
                        offset = offset, ..., curve_col = curve_col,
                        dilution_col = dilution_col, include_col = include_col)
   if (mode == "flag") {
-    fl$masked <- FALSE; fl$guard <- "none"
+    fl$masked <- rep(FALSE, nrow(fl)); fl$guard <- rep("none", nrow(fl))
     attr(data, "low_end_summary") <- fl
     attr(data, "low_end_assessment") <- attr(fl, "assessment")
     return(data)

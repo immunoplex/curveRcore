@@ -446,6 +446,13 @@ validate_fixed_lower_asymptote <- function(fixed_a_result_raw, verbose = FALSE) 
 #'   cap (default).
 #' @param hook_n_params Integer. Parameters of the largest model to be fitted;
 #'   sets the minimum-levels guard (default 5).
+#' @param low_end_handling `"none"` (default here; the worker passes the
+#'   cascade value, default `"flag"`), `"flag"` or `"mask"`: see [apply_low_end()].
+#'   Runs on the model-space (log10, blank- and offset-adjusted) response of the
+#'   standards, so only when `is_log_response` is TRUE; otherwise skipped.
+#' @param low_end_args Named list of further [detect_low_end()] arguments
+#'   (`low_end_sd`, `low_end_min_sd`, `low_end_levels`, `low_end_sides`,
+#'   `low_end_max_per_curve`, `low_end_min_plates`).
 #' @param curve_col Character. Curve column, so each curve of a multi-plate
 #'   group is examined separately for a hook.
 #' @param include_col Character. Name of the logical include/mask column on
@@ -473,6 +480,8 @@ validate_fixed_lower_asymptote <- function(fixed_a_result_raw, verbose = FALSE) 
 #'     \item{`response_adjustment`}{The adjustment used (with `response_floor`
 #'       added); pass it to [transform_sample_response()] for samples and
 #'       controls.}
+#'     \item{`low_end`, `low_end_assessment`}{With `low_end_handling` flag or mask,
+#'       the flagged wells and the per-curve assessment from [apply_low_end()]; else NULL.}
 #'     \item{`hook`}{With `hook_handling = "mask"`, the per-curve summary from
 #'       [hook_mask()] (with attributes `rule_version`, `hook_mask_sd`,
 #'       `hook_mask_max_levels`, `min_levels_kept`); otherwise NULL.}
@@ -493,6 +502,8 @@ preprocess_standards <- function(data, antigen_settings, response_variable,
                                  hook_mask_sd       = 1,
                                  hook_mask_max_levels = 0L,
                                  hook_n_params      = 5L,
+                                 low_end_handling   = "none",
+                                 low_end_args       = list(),
                                  curve_col          = "curve_id",
                                  verbose            = FALSE) {
 
@@ -604,6 +615,23 @@ preprocess_standards <- function(data, antigen_settings, response_variable,
                                verbose         = verbose)
   attr(data, "response_floor") <- NULL
 
+  # Low-end spikes/dips (curveRcore >= 0.12.0): on the model-space response,
+  # across the plates of this fit group. Flags only, or masks them too.
+  low_end_mode <- resolve_low_end_handling(low_end_handling)
+  low_end_summary <- NULL; low_end_assess <- NULL
+  if (low_end_mode != "none" && isTRUE(is_log_response) && curve_col %in% names(data)) {
+    data <- do.call(apply_low_end, c(list(data, response_variable,
+                                          is_log_response = FALSE,
+                                          low_end_handling = low_end_mode,
+                                          n_params = hook_n_params,
+                                          curve_col = curve_col,
+                                          include_col = include_col),
+                                     low_end_args))
+    low_end_summary <- attr(data, "low_end_summary")
+    low_end_assess  <- attr(data, "low_end_assessment")
+    attr(data, "low_end_summary") <- NULL; attr(data, "low_end_assessment") <- NULL
+  }
+
   # Transform and return the blanks on the SAME floor (blanks are not
   # blank-subtracted; they are only placed on the model-space response axis).
   blanks_out <- NULL
@@ -658,7 +686,9 @@ preprocess_standards <- function(data, antigen_settings, response_variable,
        antigen_fit_options = antigen_fit_options,
        derived_stats = derived_stats,
        response_adjustment = adj,
-       hook = hook_summary)
+       hook = hook_summary,
+       low_end = low_end_summary,
+       low_end_assessment = low_end_assess)
 }
 
 

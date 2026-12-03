@@ -126,3 +126,31 @@ test_that("replicate wells at a flagged level are all flagged", {
   f <- detect_low_end(d, "mfi")
   expect_equal(nrow(f), 2L)
 })
+
+test_that("preprocess_standards flags or masks on the model-space response", {
+  d <- sim_group(spikes = list(list(3, 1, 0.5)))
+  pp <- function(h) preprocess_standards(d, list(standard_curve_concentration = 1e5), "mfi",
+                                         "concentration", is_log_response = TRUE,
+                                         apply_prozone = FALSE, low_end_handling = h)
+  p0 <- pp("none");  expect_null(p0$low_end); expect_true(all(p0$data$included))
+  p1 <- pp("flag");  expect_equal(nrow(p1$low_end), 1L); expect_true(all(p1$data$included))
+  expect_true(all(p1$low_end_assessment$assessed))
+  p2 <- pp("mask")
+  expect_equal(sum(!p2$data$included), 1L)
+  expect_equal(p2$data$exclusion_reason[!p2$data$included], "low_spike")
+  expect_true(isTRUE(p2$low_end$masked))
+  # response not on the log scale: skipped
+  p3 <- preprocess_standards(d, list(standard_curve_concentration = 1e5), "mfi", "concentration",
+                             is_log_response = FALSE, apply_prozone = FALSE, low_end_handling = "mask")
+  expect_null(p3$low_end)
+})
+
+test_that("no flags: every mode returns a zero-row summary without error", {
+  d <- sim_group()
+  for (h in c("flag", "mask")) {
+    o <- apply_low_end(d, "mfi", low_end_handling = h)
+    s <- attr(o, "low_end_summary")
+    expect_equal(nrow(s), 0L); expect_true(all(c("masked", "guard") %in% names(s)))
+    expect_true(all(o$included))
+  }
+})
