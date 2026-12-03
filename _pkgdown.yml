@@ -147,6 +147,16 @@ reference:
   - apply_hook_mask
   - hook_noise_rows
 
+- title: Low-end (dilute-end) spikes
+  desc: Detect single calibrator wells at the dilute end that deviate from the same wells on the other plates of the fit group; flag them or mask them.
+  contents:
+  - LOW_END_HANDLING
+  - LOW_END_RULE_VERSION
+  - resolve_low_end_handling
+  - detect_low_end
+  - low_end_mask
+  - apply_low_end
+
 - title: Response adjustment
   desc: One blank value and one offset for values <= 0 per fit group, shared by standards, controls and samples.
   contents:
