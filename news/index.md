@@ -1,5 +1,16 @@
 # Changelog
 
+## curveRcore 0.12.0
+
+- [`preprocess_standards()`](https://immunoplex.github.io/curveRcore/reference/preprocess_standards.md)
+  gains `low_end_handling` (`none` by default, `flag`, `mask`) and
+  `low_end_args`. Detection runs on the model-space response (after the
+  blank operation, offset and log10), across the plates of the fit
+  group, and only when `is_log_response` is TRUE. The result gains
+  `low_end` (flagged wells, with `masked` and `guard`) and
+  `low_end_assessment` (per curve). Masked wells carry
+  `exclusion_reason = "low_spike"`.
+
 ## curveRcore 0.11.0
 
 ### Low-end (dilute-end) calibrator spike detection

@@ -24,6 +24,8 @@ preprocess_standards(
   hook_mask_sd = 1,
   hook_mask_max_levels = 0L,
   hook_n_params = 5L,
+  low_end_handling = "none",
+  low_end_args = list(),
   curve_col = "curve_id",
   verbose = FALSE
 )
@@ -123,6 +125,22 @@ preprocess_standards(
   Integer. Parameters of the largest model to be fitted; sets the
   minimum-levels guard (default 5).
 
+- low_end_handling:
+
+  `"none"` (default here; the worker passes the cascade value, default
+  `"flag"`), `"flag"` or `"mask"`: see
+  [`apply_low_end()`](https://immunoplex.github.io/curveRcore/reference/apply_low_end.md).
+  Runs on the model-space (log10, blank- and offset-adjusted) response
+  of the standards, so only when `is_log_response` is TRUE; otherwise
+  skipped.
+
+- low_end_args:
+
+  Named list of further
+  [`detect_low_end()`](https://immunoplex.github.io/curveRcore/reference/detect_low_end.md)
+  arguments (`low_end_sd`, `low_end_min_sd`, `low_end_levels`,
+  `low_end_sides`, `low_end_max_per_curve`, `low_end_min_plates`).
+
 - curve_col:
 
   Character. Curve column, so each curve of a multi-plate group is
@@ -163,6 +181,13 @@ A named list:
   The adjustment used (with `response_floor` added); pass it to
   [`transform_sample_response()`](https://immunoplex.github.io/curveRcore/reference/transform_sample_response.md)
   for samples and controls.
+
+- `low_end`, `low_end_assessment`:
+
+  With `low_end_handling` flag or mask, the flagged wells and the
+  per-curve assessment from
+  [`apply_low_end()`](https://immunoplex.github.io/curveRcore/reference/apply_low_end.md);
+  else NULL.
 
 - `hook`:
 
