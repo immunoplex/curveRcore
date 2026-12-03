@@ -14,11 +14,14 @@
 <url><loc>https://immunoplex.github.io/curveRcore/news/index.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/HOOK_HANDLING.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/HOOK_RULE_VERSION.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/LOW_END_HANDLING.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/LOW_END_RULE_VERSION.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/NOISE_MODELS.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/adaptive_constraint_profile.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/add_standard_recovery_multiplate.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/agreement_metrics.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/apply_hook_mask.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/apply_low_end.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/assess_model_eligibility.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/available_models.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/bead_assay_example.html</loc></url>
@@ -47,6 +50,7 @@
 <url><loc>https://immunoplex.github.io/curveRcore/reference/d2x_loglogistic4.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/d2x_loglogistic5.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/detect_hook.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/detect_low_end.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/dot-as_param_vector.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/dot-empty_detection_limits.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/dot-extract_param_ci.html</loc></url>
@@ -87,6 +91,7 @@
 <url><loc>https://immunoplex.github.io/curveRcore/reference/logistic5.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/loglogistic4.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/loglogistic5.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/low_end_mask.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/make_inv_and_grad_fixed.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/manifest_json.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/model_n_params.html</loc></url>
@@ -106,6 +111,7 @@
 <url><loc>https://immunoplex.github.io/curveRcore/reference/resolve_effective_models.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/resolve_fixed_lower_asymptote.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/resolve_hook_handling.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/resolve_low_end_handling.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/resolve_response_col.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/safe_unique.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/select_best_eligible.html</loc></url>

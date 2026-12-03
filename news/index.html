@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,17 @@
       <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.11.0" id="curvercore-0110">curveRcore 0.11.0<a class="anchor" aria-label="anchor" href="#curvercore-0110"></a></h2>
+<div class="section level3">
+<h3 id="low-end-dilute-end-calibrator-spike-detection-0-11-0">Low-end (dilute-end) calibrator spike detection<a class="anchor" aria-label="anchor" href="#low-end-dilute-end-calibrator-spike-detection-0-11-0"></a></h3>
+<ul><li>New <code><a href="../reference/detect_low_end.html">detect_low_end()</a></code>, <code><a href="../reference/low_end_mask.html">low_end_mask()</a></code>, <code><a href="../reference/apply_low_end.html">apply_low_end()</a></code>, <code><a href="../reference/resolve_low_end_handling.html">resolve_low_end_handling()</a></code>, <code>LOW_END_HANDLING</code> (<code>none</code>, <code>flag</code>, <code>mask</code>; default <code>flag</code>) and <code>LOW_END_RULE_VERSION</code>.</li>
+<li>Rule: for the <code>low_end_levels</code> (3) most dilute levels, a robust two-way (median polish) fit across the plates of one fit group gives each well’s deviation; sigma is <code>max(1.4826 * MAD, low_end_min_sd = 0.03 log10)</code>; a well is flagged beyond <code>low_end_sd</code> (4) sigmas, spikes and dips (<code>low_end_sides</code>), at most <code>low_end_max_per_curve</code> (2) per curve. Groups with fewer than <code>low_end_min_plates</code> (6) plates use a within-curve fallback with a threshold one SD higher.</li>
+<li>Masking sets <code>exclusion_reason = "low_spike"</code> and keeps at least <code>max(min_levels, n_params + 1)</code> levels on the curve (<code>guard = "min_levels"</code>).</li>
+<li>Known limit: plate offsets come from the same few levels, so two same-direction flags on one plate cancel each other and are not detected.</li>
+<li>Origin: GAPS projects 17 and 50 (dev/PLAN_low_end_mask_2026-12-03 in i-spi-refactor).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.0" id="curvercore-0100">curveRcore 0.10.0<a class="anchor" aria-label="anchor" href="#curvercore-0100"></a></h2>
 <div class="section level3">

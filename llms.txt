@@ -517,6 +517,24 @@ apply the legacy correction.
 - [`hook_noise_rows()`](https://immunoplex.github.io/curveRcore/reference/hook_noise_rows.md)
   : Rows at or Below Each Curve's Peak
 
+## Low-end (dilute-end) spikes
+
+Detect single calibrator wells at the dilute end that deviate from the
+same wells on the other plates of the fit group; flag them or mask them.
+
+- [`LOW_END_HANDLING`](https://immunoplex.github.io/curveRcore/reference/LOW_END_HANDLING.md)
+  : Low-End Handling Modes
+- [`LOW_END_RULE_VERSION`](https://immunoplex.github.io/curveRcore/reference/LOW_END_RULE_VERSION.md)
+  : Version of the Low-End Rule
+- [`resolve_low_end_handling()`](https://immunoplex.github.io/curveRcore/reference/resolve_low_end_handling.md)
+  : Resolve the Low-End Handling Mode
+- [`detect_low_end()`](https://immunoplex.github.io/curveRcore/reference/detect_low_end.md)
+  : Detect Low-End Spikes and Dips in One Fit Group
+- [`low_end_mask()`](https://immunoplex.github.io/curveRcore/reference/low_end_mask.md)
+  : Mask the Flagged Low-End Wells
+- [`apply_low_end()`](https://immunoplex.github.io/curveRcore/reference/apply_low_end.md)
+  : Detect (and Optionally Mask) Low-End Wells in One Step
+
 ## Response adjustment
 
 One blank value and one offset for values \<= 0 per fit group, shared by
