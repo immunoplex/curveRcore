@@ -22,6 +22,8 @@ preprocess_standards(
   hook_mask_sd = 1,
   hook_mask_max_levels = 0L,
   hook_n_params = 5L,
+  low_end_handling = "none",
+  low_end_args = list(),
   curve_col = "curve_id",
   verbose = FALSE
 )
@@ -77,6 +79,15 @@ cap (default).}
 \item{hook_n_params}{Integer. Parameters of the largest model to be fitted;
 sets the minimum-levels guard (default 5).}
 
+\item{low_end_handling}{\code{"none"} (default here; the worker passes the
+cascade value, default \code{"flag"}), \code{"flag"} or \code{"mask"}: see \code{\link[=apply_low_end]{apply_low_end()}}.
+Runs on the model-space (log10, blank- and offset-adjusted) response of the
+standards, so only when \code{is_log_response} is TRUE; otherwise skipped.}
+
+\item{low_end_args}{Named list of further \code{\link[=detect_low_end]{detect_low_end()}} arguments
+(\code{low_end_sd}, \code{low_end_min_sd}, \code{low_end_levels}, \code{low_end_sides},
+\code{low_end_max_per_curve}, \code{low_end_min_plates}).}
+
 \item{curve_col}{Character. Curve column, so each curve of a multi-plate
 group is examined separately for a hook.}
 
@@ -100,6 +111,8 @@ included points: \code{blank_geomean}, \code{prozone_peak_response},
 \item{\code{response_adjustment}}{The adjustment used (with \code{response_floor}
 added); pass it to \code{\link[=transform_sample_response]{transform_sample_response()}} for samples and
 controls.}
+\item{\code{low_end}, \code{low_end_assessment}}{With \code{low_end_handling} flag or mask,
+the flagged wells and the per-curve assessment from \code{\link[=apply_low_end]{apply_low_end()}}; else NULL.}
 \item{\code{hook}}{With \code{hook_handling = "mask"}, the per-curve summary from
 \code{\link[=hook_mask]{hook_mask()}} (with attributes \code{rule_version}, \code{hook_mask_sd},
 \code{hook_mask_max_levels}, \code{min_levels_kept}); otherwise NULL.}
