@@ -1,3 +1,21 @@
+# curveRcore 0.11.0
+
+## Low-end (dilute-end) calibrator spike detection
+
+* New `detect_low_end()`, `low_end_mask()`, `apply_low_end()`, `resolve_low_end_handling()`,
+  `LOW_END_HANDLING` (`none`, `flag`, `mask`; default `flag`) and `LOW_END_RULE_VERSION`.
+* Rule: for the `low_end_levels` (3) most dilute levels, a robust two-way (median polish)
+  fit across the plates of one fit group gives each well's deviation; sigma is
+  `max(1.4826 * MAD, low_end_min_sd = 0.03 log10)`; a well is flagged beyond
+  `low_end_sd` (4) sigmas, spikes and dips (`low_end_sides`), at most
+  `low_end_max_per_curve` (2) per curve. Groups with fewer than `low_end_min_plates` (6)
+  plates use a within-curve fallback with a threshold one SD higher.
+* Masking sets `exclusion_reason = "low_spike"` and keeps at least
+  `max(min_levels, n_params + 1)` levels on the curve (`guard = "min_levels"`).
+* Known limit: plate offsets come from the same few levels, so two same-direction
+  flags on one plate cancel each other and are not detected.
+* Origin: GAPS projects 17 and 50 (dev/PLAN_low_end_mask_2026-12-03 in i-spi-refactor).
+
 # curveRcore 0.10.0
 
 ## Tie rule for model selection (parsimony)
