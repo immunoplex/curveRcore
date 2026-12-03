@@ -144,3 +144,13 @@ test_that("preprocess_standards flags or masks on the model-space response", {
                              is_log_response = FALSE, apply_prozone = FALSE, low_end_handling = "mask")
   expect_null(p3$low_end)
 })
+
+test_that("no flags: every mode returns a zero-row summary without error", {
+  d <- sim_group()
+  for (h in c("flag", "mask")) {
+    o <- apply_low_end(d, "mfi", low_end_handling = h)
+    s <- attr(o, "low_end_summary")
+    expect_equal(nrow(s), 0L); expect_true(all(c("masked", "guard") %in% names(s)))
+    expect_true(all(o$included))
+  }
+})
