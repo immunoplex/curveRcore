@@ -78,6 +78,24 @@ test_that("validate_point_estimates accepts conforming rows", {
   expect_silent(validate_point_estimates(st, "standards"))
 })
 
+test_that("validate_point_estimates accepts every exclusion_reason the pipeline writes", {
+  # 0.12.0 wrote 'low_spike' (low_end_handling = mask) but the vocabulary stopped at
+  # none/masked/prozone/lod, so every group with a low-end mask lost its standard and
+  # control estimates ("point estimates skipped").
+  for (r in c("none", "masked", "prozone", "lod", "low_spike")) {
+    st <- data.frame(curve_id = 1, method = "bayesian", well = "B1", dilution = 2,
+                     included = !(r %in% c("masked", "prozone", "lod", "low_spike")),
+                     exclusion_reason = r, recovery_pct = 98.5)
+    expect_silent(validate_point_estimates(st, "standards"))
+    cr <- ctrl_rows(); cr$exclusion_reason[2] <- r
+    expect_invisible(validate_point_estimates(cr, "controls"))
+  }
+  bad <- data.frame(curve_id = 1, method = "bayesian", well = "B1", dilution = 2,
+                    included = FALSE, exclusion_reason = "low_spike_typo", recovery_pct = 98.5)
+  expect_match(tryCatch(validate_point_estimates(bad, "standards"), error = conditionMessage),
+               "'exclusion_reason' holds value(s) not allowed: low_spike_typo", fixed = TRUE)
+})
+
 test_that("validate_point_estimates reports every problem", {
   x <- ctrl_rows()
   x$bogus <- 1

@@ -1,3 +1,7 @@
+# curveRcore 0.12.1
+
+* **Fix: `low_spike` was rejected by `validate_point_estimates()`.** The low-end mask (`low_end_handling = "mask"`, 0.12.0) writes `exclusion_reason = "low_spike"`, but the allowed values stopped at `none`, `masked`, `prozone`, `lod`. Every fit group with a masked low-end well therefore failed the check and the worker skipped the point estimates of that group's standards and controls (the estimate columns of `calib_standards` and the rows of `calib_controls` stayed empty; sample estimates are written by a different step). `low_spike` is now allowed, and the contract descriptions of `exclusion_reason` list all five values. No change to any fit or estimate. A test covers every value the pipeline writes.
+
 # curveRcore 0.12.0
 
 * `preprocess_standards()` gains `low_end_handling` (`none` by default, `flag`, `mask`) and
