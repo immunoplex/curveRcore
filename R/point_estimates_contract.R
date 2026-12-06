@@ -53,7 +53,7 @@
     r(C, "source", "varchar(64)", FALSE, TRUE, "0.7.0", "Control name, e.g. 'QC1 (Low)'; identifies one control across plates and studies."),
     r(C, "dilution", "numeric", FALSE, TRUE, "0.7.0", "Dilution factor the control was run at."),
     r(C, "included", "boolean", FALSE, FALSE, "0.7.0", "FALSE if the well is masked. Masked controls are still estimated."),
-    r(C, "exclusion_reason", "varchar(20)", FALSE, FALSE, "0.7.0", "none or masked."),
+    r(C, "exclusion_reason", "varchar(20)", FALSE, FALSE, "0.7.0", "none, masked, prozone, lod or low_spike (a dilute-end spike or dip left out by low_end_handling = mask)."),
     r(C, "mask_reason", "varchar", FALSE, TRUE, "0.7.0", "Why the well was masked, as recorded at import or in the app."),
     r(C, "concentration", "numeric", FALSE, TRUE, "0.7.0", "Expected (nominal) concentration on the fit's x scale. NULL until reference values exist; see calib_points_SPEC.md."),
     r(C, "log10_concentration", "numeric", FALSE, TRUE, "0.7.0", "Expected concentration, log10. NULL until reference values exist."),
@@ -74,7 +74,7 @@
     r(S, "response_model", "numeric", FALSE, TRUE, "0.4", "Response on the scale the curve was fitted."),
     r(S, "assay_response_raw", "numeric", FALSE, TRUE, "0.4", "Response as measured."),
     r(S, "included", "boolean", FALSE, FALSE, "0.4", "TRUE if the point entered the fit. Recovery of included points is optimistic (the curve was fitted to them)."),
-    r(S, "exclusion_reason", "varchar(20)", FALSE, FALSE, "0.4", "none or masked."),
+    r(S, "exclusion_reason", "varchar(20)", FALSE, FALSE, "0.4", "none, masked, prozone, lod or low_spike (a dilute-end spike or dip left out by low_end_handling = mask)."),
     r(S, "job_id", "text", FALSE, TRUE, "0.4", "Compute job that wrote the row."),
     r(S, "created_at", "timestamptz", FALSE, FALSE, "0.4", "Time the row was written."),
     r(S, "mask_reason", "varchar", FALSE, TRUE, "0.4", "Why the point was masked.")
@@ -188,7 +188,7 @@ validate_point_estimates <- function(x, table = c("controls", "standards",
       problems <- c(problems, paste0("required column '", cn, "' has missing values"))
 
   vocab <- list(
-    exclusion_reason = c("none", "masked", "prozone", "lod"),
+    exclusion_reason = c("none", "masked", "prozone", "lod", "low_spike"),
     pcov_gate_class  = c("belowLLOQ", "inDynamicRange", "aboveULOQ"),
     censor_class     = c("quantified", "lod_to_lloq", "below_lod", "below_lloq",
                          "above_uloq", "saturated", "no_response"),
