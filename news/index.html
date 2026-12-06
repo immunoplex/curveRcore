@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,9 +33,14 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.12.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.12.1" id="curvercore-0121">curveRcore 0.12.1<a class="anchor" aria-label="anchor" href="#curvercore-0121"></a></h2>
+<ul><li>
+<strong>Fix: <code>low_spike</code> was rejected by <code><a href="../reference/validate_point_estimates.html">validate_point_estimates()</a></code>.</strong> The low-end mask (<code>low_end_handling = "mask"</code>, 0.12.0) writes <code>exclusion_reason = "low_spike"</code>, but the allowed values stopped at <code>none</code>, <code>masked</code>, <code>prozone</code>, <code>lod</code>. Every fit group with a masked low-end well therefore failed the check and the worker skipped the point estimates of that group’s standards and controls (the estimate columns of <code>calib_standards</code> and the rows of <code>calib_controls</code> stayed empty; sample estimates are written by a different step). <code>low_spike</code> is now allowed, and the contract descriptions of <code>exclusion_reason</code> list all five values. No change to any fit or estimate. A test covers every value the pipeline writes.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.0" id="curvercore-0120">curveRcore 0.12.0<a class="anchor" aria-label="anchor" href="#curvercore-0120"></a></h2>
 <ul><li>
