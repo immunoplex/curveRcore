@@ -1,5 +1,30 @@
 # Changelog
 
+## curveRcore 0.14.0
+
+- **Default prior for groups with no stored record and too few
+  samples.** New
+  [`posterior_default_prior()`](https://immunoplex.github.io/curveRcore/reference/posterior_default_prior.md)
+  (with `POSTERIOR_DEFAULT_OFFSET` = 0.65 and `POSTERIOR_DEFAULT_SD` =
+  2.0): a lognormal with location `log10(LLOQ) + log10(dilution) + 0.65`
+  and SD 2.0 (log10), plus the fixed 5% point mass at zero.
+  [`posterior_group()`](https://immunoplex.github.io/curveRcore/reference/posterior_group.md)
+  uses it when no prior is given and the group has fewer than
+  `min_samples` (20) usable samples, and stamps
+  `prior_source = "default"`. Before, such a group got
+  `prior_source = "none"` and no prior-based values;
+  `default_prior = FALSE` restores that. A stored prior still wins, and
+  a group with enough samples still fits its own prior.
+  `POSTERIOR_RULE_VERSION` is now “post-1.1”.
+- Evidence (dev/curve_ends_guides/FINDINGS_fallback_prior_2026-12-07.md
+  in i-spi-refactor): 1,752 groups from 25 projects had a median
+  location 0.8 log10 above the LLOQ but a between-group SD of 1.65; in a
+  leave-one-project-out test the best default was wide (SD 1.8 to 2.2)
+  and centred 0.6 to 0.7 above the LLOQ, about 0.8 log-likelihood units
+  per sample below a group’s own fitted prior; in simulation with the
+  true group location from 2 below to 3.5 above the LLOQ, 95% intervals
+  covered 97.7%.
+
 ## curveRcore 0.13.0
 
 - **Prior-based posterior summaries for test samples** (design:

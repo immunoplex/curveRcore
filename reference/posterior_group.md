@@ -19,7 +19,8 @@ posterior_group(
   n_draws = 300L,
   fit_noise = TRUE,
   noise_max = 4,
-  seed = 1L
+  seed = 1L,
+  default_prior = TRUE
 )
 ```
 
@@ -54,8 +55,11 @@ posterior_group(
 
 - min_samples:
 
-  Fewer usable samples than this and no borrowed prior give no
-  prior-based columns (`prior_source = "none"`).
+  Fewer usable samples than this and no borrowed prior: the default
+  prior is used (`prior_source = "default"`, see
+  [`posterior_default_prior()`](https://immunoplex.github.io/curveRcore/reference/posterior_default_prior.md)),
+  or, with `default_prior = FALSE`, no prior-based columns
+  (`prior_source = "none"`).
 
 - n_draws:
 
@@ -68,6 +72,12 @@ posterior_group(
 - seed:
 
   Integer seed for the draw selection.
+
+- default_prior:
+
+  Logical; use
+  [`posterior_default_prior()`](https://immunoplex.github.io/curveRcore/reference/posterior_default_prior.md)
+  in that case. Default TRUE.
 
 ## Value
 

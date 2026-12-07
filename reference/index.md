@@ -336,6 +336,15 @@ group noise factor).
 
   Columns added to `calib_samples` by the posterior calculation
 
+- [`posterior_default_prior()`](https://immunoplex.github.io/curveRcore/reference/posterior_default_prior.md)
+  : Default prior for a group with no stored record and too few samples
+
+- [`POSTERIOR_DEFAULT_OFFSET`](https://immunoplex.github.io/curveRcore/reference/POSTERIOR_DEFAULT_OFFSET.md)
+  : Offset (log10) of the default prior location above the LLOQ
+
+- [`POSTERIOR_DEFAULT_SD`](https://immunoplex.github.io/curveRcore/reference/POSTERIOR_DEFAULT_SD.md)
+  : SD (log10) of the default prior
+
 - [`POSTERIOR_RULE_VERSION`](https://immunoplex.github.io/curveRcore/reference/POSTERIOR_RULE_VERSION.md)
   : Version of the prior-based posterior rule
 

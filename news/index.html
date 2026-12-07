@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,9 +33,15 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.13.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.14.0" id="curvercore-0140">curveRcore 0.14.0<a class="anchor" aria-label="anchor" href="#curvercore-0140"></a></h2>
+<ul><li>
+<strong>Default prior for groups with no stored record and too few samples.</strong> New <code><a href="../reference/posterior_default_prior.html">posterior_default_prior()</a></code> (with <code>POSTERIOR_DEFAULT_OFFSET</code> = 0.65 and <code>POSTERIOR_DEFAULT_SD</code> = 2.0): a lognormal with location <code>log10(LLOQ) + log10(dilution) + 0.65</code> and SD 2.0 (log10), plus the fixed 5% point mass at zero. <code><a href="../reference/posterior_group.html">posterior_group()</a></code> uses it when no prior is given and the group has fewer than <code>min_samples</code> (20) usable samples, and stamps <code>prior_source = "default"</code>. Before, such a group got <code>prior_source = "none"</code> and no prior-based values; <code>default_prior = FALSE</code> restores that. A stored prior still wins, and a group with enough samples still fits its own prior. <code>POSTERIOR_RULE_VERSION</code> is now “post-1.1”.</li>
+<li>Evidence (dev/curve_ends_guides/FINDINGS_fallback_prior_2026-12-07.md in i-spi-refactor): 1,752 groups from 25 projects had a median location 0.8 log10 above the LLOQ but a between-group SD of 1.65; in a leave-one-project-out test the best default was wide (SD 1.8 to 2.2) and centred 0.6 to 0.7 above the LLOQ, about 0.8 log-likelihood units per sample below a group’s own fitted prior; in simulation with the true group location from 2 below to 3.5 above the LLOQ, 95% intervals covered 97.7%.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.13.0" id="curvercore-0130">curveRcore 0.13.0<a class="anchor" aria-label="anchor" href="#curvercore-0130"></a></h2>
 <ul><li>

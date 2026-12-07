@@ -9,7 +9,7 @@ share the population-level noise (as in the Bayesian engine)."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,7 @@ share the population-level noise (as in the Bayesian engine)."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Prior-based posterior summaries for one fit group</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.13.0/R/posterior_grid.R" class="external-link"><code>R/posterior_grid.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/R/posterior_grid.R" class="external-link"><code>R/posterior_grid.R</code></a></small>
       <div class="d-none name"><code>posterior_group.Rd</code></div>
     </div>
 
@@ -59,7 +59,8 @@ share the population-level noise (as in the Bayesian engine).</p>
 <span>  n_draws <span class="op">=</span> <span class="fl">300L</span>,</span>
 <span>  fit_noise <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  noise_max <span class="op">=</span> <span class="fl">4</span>,</span>
-<span>  seed <span class="op">=</span> <span class="fl">1L</span></span>
+<span>  seed <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  default_prior <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -94,8 +95,10 @@ value per draw).</p></dd>
 
 
 <dt id="arg-min-samples">min_samples<a class="anchor" aria-label="anchor" href="#arg-min-samples"></a></dt>
-<dd><p>Fewer usable samples than this and no borrowed prior give no
-prior-based columns (<code>prior_source = "none"</code>).</p></dd>
+<dd><p>Fewer usable samples than this and no borrowed prior: the
+default prior is used (<code>prior_source = "default"</code>, see
+<code><a href="posterior_default_prior.html">posterior_default_prior()</a></code>), or, with <code>default_prior = FALSE</code>, no prior-based
+columns (<code>prior_source = "none"</code>).</p></dd>
 
 
 <dt id="arg-n-draws">n_draws<a class="anchor" aria-label="anchor" href="#arg-n-draws"></a></dt>
@@ -108,6 +111,11 @@ prior-based columns (<code>prior_source = "none"</code>).</p></dd>
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>Integer seed for the draw selection.</p></dd>
+
+
+<dt id="arg-default-prior">default_prior<a class="anchor" aria-label="anchor" href="#arg-default-prior"></a></dt>
+<dd><p>Logical; use <code><a href="posterior_default_prior.html">posterior_default_prior()</a></code> in that case.
+Default TRUE.</p></dd>
 
 </dl></div>
     <div class="section level2">

@@ -17,6 +17,8 @@
 <url><loc>https://immunoplex.github.io/curveRcore/reference/LOW_END_HANDLING.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/LOW_END_RULE_VERSION.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/NOISE_MODELS.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/POSTERIOR_DEFAULT_OFFSET.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/POSTERIOR_DEFAULT_SD.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/POSTERIOR_RULE_VERSION.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/adaptive_constraint_profile.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/add_standard_recovery_multiplate.html</loc></url>
@@ -108,6 +110,7 @@
 <url><loc>https://immunoplex.github.io/curveRcore/reference/point_estimates_contract.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/posterior_columns.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/posterior_curve_matrices.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/posterior_default_prior.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/posterior_fit_prior.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/posterior_grid.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/posterior_group.html</loc></url>
