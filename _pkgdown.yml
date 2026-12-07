@@ -201,6 +201,18 @@ reference:
   - grad_loglogistic5
   - make_inv_and_grad_fixed
 
+- title: Posterior summaries for samples
+  desc: Prior-based posterior concentration summaries (zero-probability prior, group noise factor).
+  contents:
+  - posterior_group
+  - posterior_grid
+  - posterior_curve_matrices
+  - posterior_likelihood
+  - posterior_fit_prior
+  - posterior_summarize
+  - posterior_columns
+  - POSTERIOR_RULE_VERSION
+
 - title: Example data sets
   desc: Data from immune assays
   contents:
