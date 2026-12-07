@@ -211,6 +211,9 @@ reference:
   - posterior_fit_prior
   - posterior_summarize
   - posterior_columns
+  - posterior_default_prior
+  - POSTERIOR_DEFAULT_OFFSET
+  - POSTERIOR_DEFAULT_SD
   - POSTERIOR_RULE_VERSION
 
 - title: Example data sets

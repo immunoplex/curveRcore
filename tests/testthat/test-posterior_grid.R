@@ -1,4 +1,4 @@
-# Prior-based posterior summaries (curveRcore 0.13.0).
+# Prior-based posterior summaries (curveRcore 0.14.0).
 
 sim_group <- function(n = 150, nm = 1, seed = 11, np = 2) {
   set.seed(seed)
@@ -52,11 +52,48 @@ test_that("dilution scales the reported concentrations and shifts the prior", {
   expect_equal(a$samples[[1]]$prior_source[1], "stored")
 })
 
-test_that("too few samples and no stored prior gives no prior-based columns", {
+test_that("too few samples, no stored prior and default_prior = FALSE gives no prior-based columns", {
   s <- sim_group(n = 5, np = 1)
-  r <- posterior_group(s$plates, s$pop, "logistic4", s$grid, n_draws = 20, min_samples = 20)
+  r <- posterior_group(s$plates, s$pop, "logistic4", s$grid, n_draws = 20, min_samples = 20, default_prior = FALSE)
   expect_equal(r$samples[[1]]$prior_source[1], "none"); expect_true(all(is.na(r$samples[[1]]$post_mean)))
   expect_null(r$prior)
+})
+
+test_that("too few samples and no stored prior uses the default prior and says so", {
+  s <- sim_group(n = 8, np = 1)
+  r <- posterior_group(s$plates, s$pop, "logistic4", s$grid, n_draws = 30, min_samples = 20)
+  d <- r$samples[[1]]
+  expect_equal(d$prior_source[1], "default")
+  expect_equal(d$prior_location[1], s$lq + POSTERIOR_DEFAULT_OFFSET)
+  expect_equal(d$prior_sd[1], POSTERIOR_DEFAULT_SD); expect_equal(d$prior_zero_prob[1], 0.05)
+  expect_equal(d$posterior_rule[1], "post-1.1")
+  expect_true(any(d$post_status == "ok"))
+  expect_equal(r$prior$location, d$prior_location[1])
+  # a stored prior still wins, and enough samples still fit their own prior
+  expect_equal(posterior_group(s$plates, s$pop, "logistic4", s$grid, n_draws = 30,
+    prior = list(location = 2, sd = 0.5))$samples[[1]]$prior_source[1], "stored")
+  big <- sim_group(n = 60, np = 1)
+  expect_equal(posterior_group(big$plates, big$pop, "logistic4", big$grid, n_draws = 30)$samples[[1]]$prior_source[1], "fitted")
+})
+
+test_that("posterior_default_prior shifts the location with the dilution", {
+  a <- posterior_default_prior(1.0); b <- posterior_default_prior(1.0, dilution = c(100, 100, 100))
+  expect_equal(a$location, 1.65); expect_equal(b$location, 3.65)
+  expect_equal(a$sd, 2.0); expect_equal(a$zero_prob, 0.05)
+})
+
+test_that("default-prior intervals cover the truth wherever the group sits (93-99% in the simulation behind the default)", {
+  hit <- 0; tot <- 0
+  for (rel in c(-1.5, 0, 1.5, 3)) for (rep in 1:6) {
+    s <- sim_group(n = 10, np = 1, seed = 100 * rep + round(10 * rel + 20))
+    set.seed(rep + 50); p <- s$plates[[1]]
+    xt <- ifelse(runif(10) < 0.05, -Inf, rnorm(10, s$lq + rel, 0.65))
+    mu <- ifelse(is.infinite(xt), 1.0, logistic4(xt, 1.0, 1.2, 1.5, 4.0)); p$y <- mu + 0.08 * stats::rt(10, 8); p$truth <- ifelse(is.infinite(xt), 0, 10^xt)
+    r <- posterior_group(list(p), s$pop, "logistic4", s$grid, n_draws = 30)
+    d <- r$samples[[1]]; ok <- d$post_status == "ok"
+    hit <- hit + sum(p$truth[ok] >= pmax(d$post_q_lo[ok] - 0.01 * 10^s$lq, 0) & p$truth[ok] <= d$post_q_hi[ok], na.rm = TRUE); tot <- tot + sum(ok)
+  }
+  expect_gt(hit / tot, 0.90)
 })
 
 test_that("a response above what the curve can produce gets no prior-based value", {
