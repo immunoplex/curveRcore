@@ -1,3 +1,10 @@
+# curveRcore 0.13.0
+
+* **Prior-based posterior summaries for test samples** (design: dev/curve_ends_guides/PLAN_posterior_implementation_2026-12-07.md in i-spi-refactor; guide Section 7). New `posterior_grid()`, `posterior_curve_matrices()`, `posterior_likelihood()`, `posterior_fit_prior()`, `posterior_summarize()`, `posterior_group()`, `posterior_columns()` and `POSTERIOR_RULE_VERSION` ("post-1.0"). The likelihood of each sample is evaluated on a concentration grid (a point at exactly zero plus a log10 grid), averaged over curve draws, and combined with a prior: a point mass at zero (5% by default, fixed) and a lognormal fitted to the fit group's samples (or borrowed from a stored record). The prior acts on dilution-corrected concentration.
+* A group noise factor k (between 1 and 4) multiplies the sample noise and is estimated with the prior, so intervals widen when samples are noisier than the standards (simulation: coverage 71-86% without, 96-97% with, at 2-3 times the noise).
+* Samples whose signal lies above the range of the standards get `post_status = "above_standards"` and no prior-based values. Quantiles/means that run into the top of the grid are `NA`.
+* Schema 0.8.0: twelve nullable columns on `madi_results.calib_samples` (`post_*`, `prior_*`, `noise_factor`). The existing interval, probability, class and single-number columns are unchanged.
+
 # curveRcore 0.12.1
 
 * **Fix: `low_spike` was rejected by `validate_point_estimates()`.** The low-end mask (`low_end_handling = "mask"`, 0.12.0) writes `exclusion_reason = "low_spike"`, but the allowed values stopped at `none`, `masked`, `prozone`, `lod`. Every fit group with a masked low-end well therefore failed the check and the worker skipped the point estimates of that group's standards and controls (the estimate columns of `calib_standards` and the rows of `calib_controls` stayed empty; sample estimates are written by a different step). `low_spike` is now allowed, and the contract descriptions of `exclusion_reason` list all five values. No change to any fit or estimate. A test covers every value the pipeline writes.
