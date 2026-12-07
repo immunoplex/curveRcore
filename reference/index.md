@@ -308,6 +308,37 @@ Analytical derivatives and gradient vectors.
 - [`make_inv_and_grad_fixed()`](https://immunoplex.github.io/curveRcore/reference/make_inv_and_grad_fixed.md)
   : Build Inverse, Gradient, and grad_y Closures for a Model
 
+## Posterior summaries for samples
+
+Prior-based posterior concentration summaries (zero-probability prior,
+group noise factor).
+
+- [`posterior_group()`](https://immunoplex.github.io/curveRcore/reference/posterior_group.md)
+  : Prior-based posterior summaries for one fit group
+
+- [`posterior_grid()`](https://immunoplex.github.io/curveRcore/reference/posterior_grid.md)
+  : Concentration grid for the posterior calculation
+
+- [`posterior_curve_matrices()`](https://immunoplex.github.io/curveRcore/reference/posterior_curve_matrices.md)
+  : Mean response and noise on the grid, for each curve draw
+
+- [`posterior_likelihood()`](https://immunoplex.github.io/curveRcore/reference/posterior_likelihood.md)
+  : Likelihood of each sample on the grid, averaged over curve draws
+
+- [`posterior_fit_prior()`](https://immunoplex.github.io/curveRcore/reference/posterior_fit_prior.md)
+  : Fit the group prior (and the sample noise factor) to a fit group
+
+- [`posterior_summarize()`](https://immunoplex.github.io/curveRcore/reference/posterior_summarize.md)
+  : Posterior summaries for samples on the grid
+
+- [`posterior_columns()`](https://immunoplex.github.io/curveRcore/reference/posterior_columns.md)
+  :
+
+  Columns added to `calib_samples` by the posterior calculation
+
+- [`POSTERIOR_RULE_VERSION`](https://immunoplex.github.io/curveRcore/reference/POSTERIOR_RULE_VERSION.md)
+  : Version of the prior-based posterior rule
+
 ## Example data sets
 
 Data from immune assays

@@ -1,5 +1,34 @@
 # Changelog
 
+## curveRcore 0.13.0
+
+- **Prior-based posterior summaries for test samples** (design:
+  dev/curve_ends_guides/PLAN_posterior_implementation_2026-12-07.md in
+  i-spi-refactor; guide Section 7). New
+  [`posterior_grid()`](https://immunoplex.github.io/curveRcore/reference/posterior_grid.md),
+  [`posterior_curve_matrices()`](https://immunoplex.github.io/curveRcore/reference/posterior_curve_matrices.md),
+  [`posterior_likelihood()`](https://immunoplex.github.io/curveRcore/reference/posterior_likelihood.md),
+  [`posterior_fit_prior()`](https://immunoplex.github.io/curveRcore/reference/posterior_fit_prior.md),
+  [`posterior_summarize()`](https://immunoplex.github.io/curveRcore/reference/posterior_summarize.md),
+  [`posterior_group()`](https://immunoplex.github.io/curveRcore/reference/posterior_group.md),
+  [`posterior_columns()`](https://immunoplex.github.io/curveRcore/reference/posterior_columns.md)
+  and `POSTERIOR_RULE_VERSION` (“post-1.0”). The likelihood of each
+  sample is evaluated on a concentration grid (a point at exactly zero
+  plus a log10 grid), averaged over curve draws, and combined with a
+  prior: a point mass at zero (5% by default, fixed) and a lognormal
+  fitted to the fit group’s samples (or borrowed from a stored record).
+  The prior acts on dilution-corrected concentration.
+- A group noise factor k (between 1 and 4) multiplies the sample noise
+  and is estimated with the prior, so intervals widen when samples are
+  noisier than the standards (simulation: coverage 71-86% without,
+  96-97% with, at 2-3 times the noise).
+- Samples whose signal lies above the range of the standards get
+  `post_status = "above_standards"` and no prior-based values.
+  Quantiles/means that run into the top of the grid are `NA`.
+- Schema 0.8.0: twelve nullable columns on `madi_results.calib_samples`
+  (`post_*`, `prior_*`, `noise_factor`). The existing interval,
+  probability, class and single-number columns are unchanged.
+
 ## curveRcore 0.12.1
 
 - **Fix: `low_spike` was rejected by

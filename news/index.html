@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.12.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.13.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,9 +33,17 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.12.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.13.0" id="curvercore-0130">curveRcore 0.13.0<a class="anchor" aria-label="anchor" href="#curvercore-0130"></a></h2>
+<ul><li>
+<strong>Prior-based posterior summaries for test samples</strong> (design: dev/curve_ends_guides/PLAN_posterior_implementation_2026-12-07.md in i-spi-refactor; guide Section 7). New <code><a href="../reference/posterior_grid.html">posterior_grid()</a></code>, <code><a href="../reference/posterior_curve_matrices.html">posterior_curve_matrices()</a></code>, <code><a href="../reference/posterior_likelihood.html">posterior_likelihood()</a></code>, <code><a href="../reference/posterior_fit_prior.html">posterior_fit_prior()</a></code>, <code><a href="../reference/posterior_summarize.html">posterior_summarize()</a></code>, <code><a href="../reference/posterior_group.html">posterior_group()</a></code>, <code><a href="../reference/posterior_columns.html">posterior_columns()</a></code> and <code>POSTERIOR_RULE_VERSION</code> (“post-1.0”). The likelihood of each sample is evaluated on a concentration grid (a point at exactly zero plus a log10 grid), averaged over curve draws, and combined with a prior: a point mass at zero (5% by default, fixed) and a lognormal fitted to the fit group’s samples (or borrowed from a stored record). The prior acts on dilution-corrected concentration.</li>
+<li>A group noise factor k (between 1 and 4) multiplies the sample noise and is estimated with the prior, so intervals widen when samples are noisier than the standards (simulation: coverage 71-86% without, 96-97% with, at 2-3 times the noise).</li>
+<li>Samples whose signal lies above the range of the standards get <code>post_status = "above_standards"</code> and no prior-based values. Quantiles/means that run into the top of the grid are <code>NA</code>.</li>
+<li>Schema 0.8.0: twelve nullable columns on <code>madi_results.calib_samples</code> (<code>post_*</code>, <code>prior_*</code>, <code>noise_factor</code>). The existing interval, probability, class and single-number columns are unchanged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.12.1" id="curvercore-0121">curveRcore 0.12.1<a class="anchor" aria-label="anchor" href="#curvercore-0121"></a></h2>
 <ul><li>
