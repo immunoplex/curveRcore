@@ -18,7 +18,7 @@
 
 #' Version of the prior-based posterior rule
 #' @export
-POSTERIOR_RULE_VERSION <- "post-1.1"
+POSTERIOR_RULE_VERSION <- "post-1.2"
 
 #' Concentration grid for the posterior calculation
 #'
@@ -176,11 +176,19 @@ POSTERIOR_DEFAULT_SD <- 2.0
 #'   (borrowed from a stored record); then only the noise factor is fitted.
 #' @param fit_noise Logical; fit the noise factor (otherwise it is 1).
 #' @param noise_max Upper limit of the noise factor.
+#' @param sd_max,sd_min Limits of the spread (SD, log10) of the fitted prior. On the
+#'   concentration grid (about 8 log10 units wide) a spread of 3 or more is already
+#'   flat, so larger values cannot be told apart; on real data without a bound the
+#'   fit ran to the optimiser's limit (SD 20) with a location far outside the grid.
+#'   The fitted location is also kept inside the range of the grid. A fitted spread
+#'   at `sd_max` means that the samples of the group do not support a narrower
+#'   assumption.
 #' @param maxit Iteration limit of the optimiser.
 #' @return List `location`, `sd`, `zero_prob`, `noise_factor`, `n_samples`.
 #' @export
 posterior_fit_prior <- function(plates, nu, grid, zero_prob = 0.05, prior = NULL,
-                                fit_noise = TRUE, noise_max = 4, maxit = 150L) {
+                                fit_noise = TRUE, noise_max = 4, maxit = 150L,
+                                sd_max = 3, sd_min = 0.1) {
   g <- grid$g
   n_samples <- sum(vapply(plates, function(p) sum(is.finite(p$y)), 0L))
   L0k <- function(k) unlist(lapply(plates, function(p) {
@@ -193,9 +201,15 @@ posterior_fit_prior <- function(plates, nu, grid, zero_prob = 0.05, prior = NULL
   lk_of <- function(t) exp(min(max(t, 0), log(noise_max)))
   lq <- grid$lloq_log10
   if (is.null(prior)) {
-    f <- function(th) .post_nll(L0k(if (fit_noise) lk_of(th[3]) else 1), zero_prob, th[1], th[2], g)
-    o <- stats::optim(c(lq, 0, 0), f, method = "Nelder-Mead", control = list(maxit = maxit))$par
-    list(location = o[1], sd = exp(max(min(o[2], 3), -4)),
+    lo <- min(g); hi <- max(g)
+    loc_of <- function(t) lo + (hi - lo) * stats::plogis(t)
+    sd_of  <- function(t) sd_min + (sd_max - sd_min) * stats::plogis(t)
+    f <- function(th) .post_nll(L0k(if (fit_noise) lk_of(th[3]) else 1), zero_prob,
+                                loc_of(th[1]), log(sd_of(th[2])), g)
+    start <- c(stats::qlogis(min(max((lq + POSTERIOR_DEFAULT_OFFSET - lo) / (hi - lo), 0.05), 0.95)),
+               stats::qlogis(min(max((1 - sd_min) / (sd_max - sd_min), 0.05), 0.95)), 0)
+    o <- stats::optim(start, f, method = "Nelder-Mead", control = list(maxit = maxit))$par
+    list(location = loc_of(o[1]), sd = sd_of(o[2]),
          zero_prob = zero_prob, noise_factor = if (fit_noise) lk_of(o[3]) else 1,
          n_samples = n_samples)
   } else {

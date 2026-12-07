@@ -66,7 +66,7 @@ test_that("too few samples and no stored prior uses the default prior and says s
   expect_equal(d$prior_source[1], "default")
   expect_equal(d$prior_location[1], s$lq + POSTERIOR_DEFAULT_OFFSET)
   expect_equal(d$prior_sd[1], POSTERIOR_DEFAULT_SD); expect_equal(d$prior_zero_prob[1], 0.05)
-  expect_equal(d$posterior_rule[1], "post-1.1")
+  expect_equal(d$posterior_rule[1], "post-1.2")
   expect_true(any(d$post_status == "ok"))
   expect_equal(r$prior$location, d$prior_location[1])
   # a stored prior still wins, and enough samples still fit their own prior
@@ -112,4 +112,19 @@ test_that("calib_samples DDL carries the posterior columns", {
   for (cn in posterior_columns()$column)
     expect_true(grepl(paste0("ADD COLUMN IF NOT EXISTS ", cn, " "), sql, fixed = TRUE), info = cn)
   expect_equal(calib_schema_version(), "0.8.0")
+})
+
+test_that("a group whose samples cover the whole range gets a bounded prior, not a runaway one (post-1.2)", {
+  s <- sim_group(n = 400, np = 2, seed = 5)
+  for (j in seq_along(s$plates)) {              # concentrations spread over the whole grid, a third beyond the ceiling
+    set.seed(10 + j); xt <- runif(400, s$lq - 1, 3.4)
+    s$plates[[j]]$y <- logistic4(xt, 1.0, 1.2, 1.5, 4.0) + 0.08 * stats::rt(400, 8)
+    s$plates[[j]]$y[sample(400, 130)] <- 4.0 + abs(stats::rnorm(130, 0, 0.1))
+  }
+  r <- posterior_group(s$plates, s$pop, "logistic4", s$grid, n_draws = 30)
+  pr <- r$prior
+  expect_lte(pr$sd, 3 + 1e-8); expect_gte(pr$sd, 0.1 - 1e-8)
+  expect_true(pr$location >= min(s$grid$g) && pr$location <= max(s$grid$g))
+  d <- do.call(rbind, r$samples); expect_equal(d$prior_sd[1], pr$sd)
+  expect_true(any(d$post_status == "above_standards")); expect_true(any(d$post_status == "ok"))
 })
