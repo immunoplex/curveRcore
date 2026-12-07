@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,9 +33,14 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.14.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.14.1" id="curvercore-0141">curveRcore 0.14.1<a class="anchor" aria-label="anchor" href="#curvercore-0141"></a></h2>
+<ul><li>
+<strong>The fitted prior is bounded.</strong> On real data (project 50, a first run of the prior-based estimates) the fit of the prior ran to the optimiser’s limit in 72 of 110 fit groups: spread (SD) 20 on the log10 scale and a location far outside the concentration grid (up to 780 log10 units from the LLOQ). The samples of such groups cover the whole response range, with 10% to 38% above the upper asymptote, so the data do not support a narrower assumption, and past an SD of about 3 the prior is flat over the 8 log10 units of the grid in any case. <code><a href="../reference/posterior_fit_prior.html">posterior_fit_prior()</a></code> now searches with the spread between <code>sd_min</code> (0.1) and <code>sd_max</code> (3) and the location inside the range of the grid; a fitted SD at 3 therefore means “the group’s samples do not support a narrower assumption”. Intervals under a flat prior were not affected; the stamped <code>prior_location</code> and <code>prior_sd</code> were meaningless. <code>POSTERIOR_RULE_VERSION</code> is now “post-1.2”. A test covers a group that spans the whole range with a third of the samples above the ceiling.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.14.0" id="curvercore-0140">curveRcore 0.14.0<a class="anchor" aria-label="anchor" href="#curvercore-0140"></a></h2>
 <ul><li>

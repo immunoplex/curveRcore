@@ -1,5 +1,24 @@
 # Changelog
 
+## curveRcore 0.14.1
+
+- **The fitted prior is bounded.** On real data (project 50, a first run
+  of the prior-based estimates) the fit of the prior ran to the
+  optimiser’s limit in 72 of 110 fit groups: spread (SD) 20 on the log10
+  scale and a location far outside the concentration grid (up to 780
+  log10 units from the LLOQ). The samples of such groups cover the whole
+  response range, with 10% to 38% above the upper asymptote, so the data
+  do not support a narrower assumption, and past an SD of about 3 the
+  prior is flat over the 8 log10 units of the grid in any case.
+  [`posterior_fit_prior()`](https://immunoplex.github.io/curveRcore/reference/posterior_fit_prior.md)
+  now searches with the spread between `sd_min` (0.1) and `sd_max` (3)
+  and the location inside the range of the grid; a fitted SD at 3
+  therefore means “the group’s samples do not support a narrower
+  assumption”. Intervals under a flat prior were not affected; the
+  stamped `prior_location` and `prior_sd` were meaningless.
+  `POSTERIOR_RULE_VERSION` is now “post-1.2”. A test covers a group that
+  spans the whole range with a third of the samples above the ceiling.
+
 ## curveRcore 0.14.0
 
 - **Default prior for groups with no stored record and too few

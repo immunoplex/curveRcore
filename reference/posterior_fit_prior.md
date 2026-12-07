@@ -16,7 +16,9 @@ posterior_fit_prior(
   prior = NULL,
   fit_noise = TRUE,
   noise_max = 4,
-  maxit = 150L
+  maxit = 150L,
+  sd_max = 3,
+  sd_min = 0.1
 )
 ```
 
@@ -57,6 +59,16 @@ posterior_fit_prior(
 - maxit:
 
   Iteration limit of the optimiser.
+
+- sd_max, sd_min:
+
+  Limits of the spread (SD, log10) of the fitted prior. On the
+  concentration grid (about 8 log10 units wide) a spread of 3 or more is
+  already flat, so larger values cannot be told apart; on real data
+  without a bound the fit ran to the optimiser's limit (SD 20) with a
+  location far outside the grid. The fitted location is also kept inside
+  the range of the grid. A fitted spread at `sd_max` means that the
+  samples of the group do not support a narrower assumption.
 
 ## Value
 
