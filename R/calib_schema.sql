@@ -299,6 +299,22 @@ CREATE TABLE IF NOT EXISTS madi_results.calib_samples (
     CONSTRAINT calib_samples_curve_id_fkey FOREIGN KEY (curve_id) REFERENCES madi_results.curve_lookup(curve_id) ON DELETE CASCADE
 );
 
+-- 0.8.0: prior-based posterior summaries for test samples (posterior_group()), added beside
+-- the existing columns. All nullable; see posterior_columns().
+ALTER TABLE madi_results.calib_samples
+    ADD COLUMN IF NOT EXISTS post_mean double precision,
+    ADD COLUMN IF NOT EXISTS post_mean_below_lloq double precision,
+    ADD COLUMN IF NOT EXISTS post_q_lo double precision,
+    ADD COLUMN IF NOT EXISTS post_q_med double precision,
+    ADD COLUMN IF NOT EXISTS post_q_hi double precision,
+    ADD COLUMN IF NOT EXISTS post_p_below_lloq double precision,
+    ADD COLUMN IF NOT EXISTS post_status text,
+    ADD COLUMN IF NOT EXISTS prior_source text,
+    ADD COLUMN IF NOT EXISTS prior_location double precision,
+    ADD COLUMN IF NOT EXISTS prior_sd double precision,
+    ADD COLUMN IF NOT EXISTS prior_zero_prob double precision,
+    ADD COLUMN IF NOT EXISTS noise_factor double precision;
+
 
 -- ============================================================================
 -- Precision weights (curveRweights) — per-sample weights + per-group fit
@@ -686,7 +702,7 @@ ALTER SEQUENCE madi_results.calib_settings_calib_settings_id_seq
 
 
 -- ============================================================================
--- Schema version (0.7.1). One row per component and version applied; the
+-- Schema version (0.8.0). One row per component and version applied; the
 -- latest row per component is the version in force. Shown by I-SPI and carried
 -- in the release manifest. Applying this file records its own version; it must
 -- equal curveRcore::calib_schema_version() (a package test checks this).
@@ -701,6 +717,6 @@ CREATE TABLE IF NOT EXISTS madi_results.schema_version (
 );
 
 INSERT INTO madi_results.schema_version (component, version, description)
-VALUES ('calib_schema', '0.7.1',
-        'curveRcore calib_* contract: calib_weights_fit.fit_options and fit diagnostics (both weights models)')
+VALUES ('calib_schema', '0.8.0',
+        'curveRcore calib_* contract: prior-based posterior columns on calib_samples')
 ON CONFLICT (component, version) DO NOTHING;

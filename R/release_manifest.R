@@ -19,7 +19,7 @@
 #' @examples
 #' calib_schema_version()
 #' @export
-calib_schema_version <- function() "0.7.1"
+calib_schema_version <- function() "0.8.0"
 
 
 #' Composite release manifest
