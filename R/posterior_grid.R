@@ -18,7 +18,7 @@
 
 #' Version of the prior-based posterior rule
 #' @export
-POSTERIOR_RULE_VERSION <- "post-1.0"
+POSTERIOR_RULE_VERSION <- "post-1.1"
 
 #' Concentration grid for the posterior calculation
 #'
@@ -103,6 +103,43 @@ posterior_likelihood <- function(y, mu, sigma, nu, noise_factor = 1) {
 }
 
 # -- prior ------------------------------------------------------------------
+
+#' Default prior for a group with no stored record and too few samples
+#'
+#' The prior is wide and sits a fixed distance above the LLOQ: lognormal with
+#' location `log10(LLOQ) + log10(dilution) + 0.65` and SD 2.0 (log10), plus the
+#' fixed point mass at zero. Chosen from stored results of 25 projects (1,752
+#' groups): over held-out projects it had the highest mean per-sample likelihood
+#' of the candidates tried, and in simulation (true group location from 2 below
+#' to 3.5 above the LLOQ) the 95% intervals covered 97.7% of the true values.
+#' It is used only when a group has no stored prior and fewer than
+#' `min_samples` samples; a group with enough samples fits its own prior.
+#' Evidence: dev/curve_ends_guides/FINDINGS_fallback_prior_2026-12-07.md in
+#' i-spi-refactor.
+#'
+#' @param lloq_log10 Numeric scalar, log10 LLOQ (pre-dilution).
+#' @param dilution Numeric vector of the samples' dilution factors (default 1);
+#'   the median of `log10(dilution)` shifts the location, because the prior acts
+#'   on dilution-corrected concentration.
+#' @param offset,sd Location offset above the LLOQ and SD, both log10.
+#' @param zero_prob Fixed probability of exactly zero.
+#' @return List `location`, `sd`, `zero_prob`.
+#' @export
+posterior_default_prior <- function(lloq_log10, dilution = 1, offset = POSTERIOR_DEFAULT_OFFSET,
+                                    sd = POSTERIOR_DEFAULT_SD, zero_prob = 0.05) {
+  ld <- suppressWarnings(log10(dilution)); ld <- ld[is.finite(ld)]
+  list(location = lloq_log10 + (if (length(ld)) stats::median(ld) else 0) + offset,
+       sd = sd, zero_prob = zero_prob)
+}
+
+#' Offset (log10) of the default prior location above the LLOQ
+#' @export
+POSTERIOR_DEFAULT_OFFSET <- 0.65
+
+#' SD (log10) of the default prior
+#' @export
+POSTERIOR_DEFAULT_SD <- 2.0
+
 
 .post_prior_vec <- function(location, sd, zero_prob, g, shift = 0) {
   # the prior is on the dilution-corrected concentration: log10(x * dilution) = g + shift
@@ -229,8 +266,12 @@ posterior_summarize <- function(L, prior, grid, dilution = 1, probs = c(0.025, 0
 #' @param grid Result of [posterior_grid()].
 #' @param zero_prob Fixed probability of zero.
 #' @param prior Optional stored prior (`location`, `sd`) to borrow (Tier 2).
-#' @param min_samples Fewer usable samples than this and no borrowed prior give no
-#'   prior-based columns (`prior_source = "none"`).
+#' @param min_samples Fewer usable samples than this and no borrowed prior: the
+#'   default prior is used (`prior_source = "default"`, see
+#'   [posterior_default_prior()]), or, with `default_prior = FALSE`, no prior-based
+#'   columns (`prior_source = "none"`).
+#' @param default_prior Logical; use [posterior_default_prior()] in that case.
+#'   Default TRUE.
 #' @param n_draws Number of draws used.
 #' @param fit_noise Fit the noise factor.
 #' @param seed Integer seed for the draw selection.
@@ -240,7 +281,7 @@ posterior_summarize <- function(L, prior, grid, dilution = 1, probs = c(0.025, 0
 posterior_group <- function(plates, pop, model_name, grid, noise_model = "constant",
                             is_log_response = TRUE, zero_prob = 0.05, prior = NULL,
                             min_samples = 20L, n_draws = 300L, fit_noise = TRUE,
-                            noise_max = 4, seed = 1L) {
+                            noise_max = 4, seed = 1L, default_prior = TRUE) {
   nd <- length(pop$sigma_obs); old <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
   set.seed(seed); idx <- sort(sample.int(nd, min(n_draws, nd)))
   if (!is.null(old)) assign(".Random.seed", old, envir = globalenv())
@@ -251,6 +292,11 @@ posterior_group <- function(plates, pop, model_name, grid, noise_model = "consta
   stamp <- function(src, pr, k) data.frame(prior_source = src, prior_location = pr$location %||% NA_real_,
            prior_sd = pr$sd %||% NA_real_, prior_zero_prob = pr$zero_prob %||% NA_real_,
            noise_factor = k, posterior_rule = POSTERIOR_RULE_VERSION, stringsAsFactors = FALSE)
+  src <- if (is.null(prior)) "fitted" else "stored"
+  if (is.null(prior) && n_use < min_samples && isTRUE(default_prior)) {
+    prior <- posterior_default_prior(grid$lloq_log10, unlist(lapply(plates, function(p) p$dilution)), zero_prob = zero_prob)
+    src <- "default"
+  }
   if (is.null(prior) && n_use < min_samples) {
     res <- lapply(plates, function(p) cbind(posterior_summarize(matrix(NA_real_, length(p$y), length(grid$g) + 1L),
       list(location = 0, sd = 1, zero_prob = zero_prob), grid), stamp("none", list(), NA_real_)))
@@ -259,7 +305,6 @@ posterior_group <- function(plates, pop, model_name, grid, noise_model = "consta
   pl <- lapply(seq_along(plates), function(j) list(y = plates[[j]]$y, dilution = plates[[j]]$dilution, mu_bar = colMeans(mats[[j]]$mu),
                                                     sigma_bar = colMeans(mats[[j]]$sigma)))
   fit <- posterior_fit_prior(pl, nu_h, grid, zero_prob, prior, fit_noise, noise_max)
-  src <- if (is.null(prior)) "fitted" else "stored"
   res <- lapply(seq_along(plates), function(j) {
     p <- plates[[j]]; ok <- is.finite(p$y); L <- matrix(NA_real_, length(p$y), length(grid$g) + 1L)
     if (any(ok)) L[ok, ] <- posterior_likelihood(p$y[ok], mats[[j]]$mu, mats[[j]]$sigma, nu_s, fit$noise_factor)
@@ -281,7 +326,7 @@ posterior_columns <- function() {
     data.frame(column = "post_q_hi", type = "double precision", description = "Upper 97.5% point of the posterior (natural scale x dilution); NULL when the posterior runs into the top of the grid.", stringsAsFactors = FALSE),
     data.frame(column = "post_p_below_lloq", type = "double precision", description = "Posterior probability that the concentration lies below the LLOQ (pre-dilution scale).", stringsAsFactors = FALSE),
     data.frame(column = "post_status", type = "text", description = "ok, no_data or above_standards (signal above the range of the standards: no prior-based value).", stringsAsFactors = FALSE),
-    data.frame(column = "prior_source", type = "text", description = "fitted (on this fit group), stored (borrowed from a stored record) or none.", stringsAsFactors = FALSE),
+    data.frame(column = "prior_source", type = "text", description = "fitted (on this fit group), stored (borrowed from a stored record), default (the wide default prior, for a group with no record and too few samples) or none.", stringsAsFactors = FALSE),
     data.frame(column = "prior_location", type = "double precision", description = "Mean of log10 dilution-corrected concentration in the lognormal part of the prior.", stringsAsFactors = FALSE),
     data.frame(column = "prior_sd", type = "double precision", description = "Standard deviation (log10) of the lognormal part of the prior.", stringsAsFactors = FALSE),
     data.frame(column = "prior_zero_prob", type = "double precision", description = "Probability of exactly zero assumed in the prior.", stringsAsFactors = FALSE),

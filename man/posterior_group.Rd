@@ -17,7 +17,8 @@ posterior_group(
   n_draws = 300L,
   fit_noise = TRUE,
   noise_max = 4,
-  seed = 1L
+  seed = 1L,
+  default_prior = TRUE
 )
 }
 \arguments{
@@ -35,14 +36,19 @@ value per draw).}
 
 \item{prior}{Optional stored prior (\code{location}, \code{sd}) to borrow (Tier 2).}
 
-\item{min_samples}{Fewer usable samples than this and no borrowed prior give no
-prior-based columns (\code{prior_source = "none"}).}
+\item{min_samples}{Fewer usable samples than this and no borrowed prior: the
+default prior is used (\code{prior_source = "default"}, see
+\code{\link[=posterior_default_prior]{posterior_default_prior()}}), or, with \code{default_prior = FALSE}, no prior-based
+columns (\code{prior_source = "none"}).}
 
 \item{n_draws}{Number of draws used.}
 
 \item{fit_noise}{Fit the noise factor.}
 
 \item{seed}{Integer seed for the draw selection.}
+
+\item{default_prior}{Logical; use \code{\link[=posterior_default_prior]{posterior_default_prior()}} in that case.
+Default TRUE.}
 }
 \value{
 List: \code{samples} (list of data frames, one per plate, with the
