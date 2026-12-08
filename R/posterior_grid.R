@@ -18,7 +18,15 @@
 
 #' Version of the prior-based posterior rule
 #' @export
-POSTERIOR_RULE_VERSION <- "post-1.2"
+POSTERIOR_RULE_VERSION <- "post-1.3"
+
+#' Upper cap of the group noise factor
+#'
+#' The group noise factor `k` (samples versus standards) is searched between 1 and
+#' this value. Raised from 4 to 10 in 0.14.2: on project 50, 33 of 110 fit groups
+#' sat at the old cap of 4.
+#' @export
+POSTERIOR_NOISE_MAX <- 10
 
 #' Concentration grid for the posterior calculation
 #'
@@ -175,7 +183,7 @@ POSTERIOR_DEFAULT_SD <- 2.0
 #' @param prior Optional list `location`, `sd` (log10) to hold the prior fixed
 #'   (borrowed from a stored record); then only the noise factor is fitted.
 #' @param fit_noise Logical; fit the noise factor (otherwise it is 1).
-#' @param noise_max Upper limit of the noise factor.
+#' @param noise_max Upper limit of the noise factor (default [POSTERIOR_NOISE_MAX], 10).
 #' @param sd_max,sd_min Limits of the spread (SD, log10) of the fitted prior. On the
 #'   concentration grid (about 8 log10 units wide) a spread of 3 or more is already
 #'   flat, so larger values cannot be told apart; on real data without a bound the
@@ -187,7 +195,7 @@ POSTERIOR_DEFAULT_SD <- 2.0
 #' @return List `location`, `sd`, `zero_prob`, `noise_factor`, `n_samples`.
 #' @export
 posterior_fit_prior <- function(plates, nu, grid, zero_prob = 0.05, prior = NULL,
-                                fit_noise = TRUE, noise_max = 4, maxit = 150L,
+                                fit_noise = TRUE, noise_max = POSTERIOR_NOISE_MAX, maxit = 150L,
                                 sd_max = 3, sd_min = 0.1) {
   g <- grid$g
   n_samples <- sum(vapply(plates, function(p) sum(is.finite(p$y)), 0L))
@@ -260,7 +268,7 @@ posterior_summarize <- function(L, prior, grid, dilution = 1, probs = c(0.025, 0
     w <- W[i, ]; cs <- cumsum(w); d <- dilution[i]
     q <- vapply(probs, function(p) { j <- sum(cs < p) + 1L; if (j >= m) NA_real_ else x[j] * d }, 0)
     out$post_q_lo[i] <- q[1]; out$post_q_med[i] <- q[2]; out$post_q_hi[i] <- q[3]
-    pb <- sum(w[grid$below]); out$post_p_below_lloq[i] <- pb
+    pb <- min(max(sum(w[grid$below]), 0), 1); out$post_p_below_lloq[i] <- pb
     if (pb > 0) out$post_mean_below_lloq[i] <- sum(w[grid$below] * x[grid$below]) / pb * d
     if (w[m] < 0.01) out$post_mean[i] <- sum(w * x) * d
   }
@@ -295,7 +303,7 @@ posterior_summarize <- function(L, prior, grid, dilution = 1, probs = c(0.025, 0
 posterior_group <- function(plates, pop, model_name, grid, noise_model = "constant",
                             is_log_response = TRUE, zero_prob = 0.05, prior = NULL,
                             min_samples = 20L, n_draws = 300L, fit_noise = TRUE,
-                            noise_max = 4, seed = 1L, default_prior = TRUE) {
+                            noise_max = POSTERIOR_NOISE_MAX, seed = 1L, default_prior = TRUE) {
   nd <- length(pop$sigma_obs); old <- if (exists(".Random.seed", envir = globalenv())) get(".Random.seed", envir = globalenv()) else NULL
   set.seed(seed); idx <- sort(sample.int(nd, min(n_draws, nd)))
   if (!is.null(old)) assign(".Random.seed", old, envir = globalenv())
@@ -344,6 +352,6 @@ posterior_columns <- function() {
     data.frame(column = "prior_location", type = "double precision", description = "Mean of log10 dilution-corrected concentration in the lognormal part of the prior.", stringsAsFactors = FALSE),
     data.frame(column = "prior_sd", type = "double precision", description = "Standard deviation (log10) of the lognormal part of the prior.", stringsAsFactors = FALSE),
     data.frame(column = "prior_zero_prob", type = "double precision", description = "Probability of exactly zero assumed in the prior.", stringsAsFactors = FALSE),
-    data.frame(column = "noise_factor", type = "double precision", description = "Group factor (at least 1) by which the sample noise was multiplied, estimated from the group's samples.", stringsAsFactors = FALSE)
+    data.frame(column = "noise_factor", type = "double precision", description = "Group factor (at least 1 and capped at POSTERIOR_NOISE_MAX = 10) by which the sample noise was multiplied, estimated from the group's samples.", stringsAsFactors = FALSE)
   ))
 }
