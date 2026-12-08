@@ -12,7 +12,7 @@ POSTERIOR_NOISE_MAX
 }
 \description{
 The group noise factor \code{k} (samples versus standards) is searched between 1 and
-this value. Raised from 4 to 10 in 0.14.2: on project 50, 33 of 110 fit groups
+this value. Raised from 4 to 7 in 0.14.2: on project 50, 33 of 110 fit groups
 sat at the old cap of 4.
 }
 \keyword{datasets}

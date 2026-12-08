@@ -23,10 +23,10 @@ POSTERIOR_RULE_VERSION <- "post-1.3"
 #' Upper cap of the group noise factor
 #'
 #' The group noise factor `k` (samples versus standards) is searched between 1 and
-#' this value. Raised from 4 to 10 in 0.14.2: on project 50, 33 of 110 fit groups
+#' this value. Raised from 4 to 7 in 0.14.2: on project 50, 33 of 110 fit groups
 #' sat at the old cap of 4.
 #' @export
-POSTERIOR_NOISE_MAX <- 10
+POSTERIOR_NOISE_MAX <- 7
 
 #' Concentration grid for the posterior calculation
 #'
@@ -183,7 +183,7 @@ POSTERIOR_DEFAULT_SD <- 2.0
 #' @param prior Optional list `location`, `sd` (log10) to hold the prior fixed
 #'   (borrowed from a stored record); then only the noise factor is fitted.
 #' @param fit_noise Logical; fit the noise factor (otherwise it is 1).
-#' @param noise_max Upper limit of the noise factor (default [POSTERIOR_NOISE_MAX], 10).
+#' @param noise_max Upper limit of the noise factor (default [POSTERIOR_NOISE_MAX], 7).
 #' @param sd_max,sd_min Limits of the spread (SD, log10) of the fitted prior. On the
 #'   concentration grid (about 8 log10 units wide) a spread of 3 or more is already
 #'   flat, so larger values cannot be told apart; on real data without a bound the
@@ -352,6 +352,6 @@ posterior_columns <- function() {
     data.frame(column = "prior_location", type = "double precision", description = "Mean of log10 dilution-corrected concentration in the lognormal part of the prior.", stringsAsFactors = FALSE),
     data.frame(column = "prior_sd", type = "double precision", description = "Standard deviation (log10) of the lognormal part of the prior.", stringsAsFactors = FALSE),
     data.frame(column = "prior_zero_prob", type = "double precision", description = "Probability of exactly zero assumed in the prior.", stringsAsFactors = FALSE),
-    data.frame(column = "noise_factor", type = "double precision", description = "Group factor (at least 1 and capped at POSTERIOR_NOISE_MAX = 10) by which the sample noise was multiplied, estimated from the group's samples.", stringsAsFactors = FALSE)
+    data.frame(column = "noise_factor", type = "double precision", description = "Group factor (at least 1 and capped at POSTERIOR_NOISE_MAX = 7; a group at the cap is flagged, not widened without limit) by which the sample noise was multiplied, estimated from the group's samples.", stringsAsFactors = FALSE)
   ))
 }

@@ -33,7 +33,7 @@ first element zero concentration).}
 
 \item{fit_noise}{Logical; fit the noise factor (otherwise it is 1).}
 
-\item{noise_max}{Upper limit of the noise factor (default \link{POSTERIOR_NOISE_MAX}, 10).}
+\item{noise_max}{Upper limit of the noise factor (default \link{POSTERIOR_NOISE_MAX}, 7).}
 
 \item{maxit}{Iteration limit of the optimiser.}
 
