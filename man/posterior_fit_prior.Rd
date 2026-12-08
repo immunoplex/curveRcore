@@ -11,7 +11,7 @@ posterior_fit_prior(
   zero_prob = 0.05,
   prior = NULL,
   fit_noise = TRUE,
-  noise_max = 4,
+  noise_max = POSTERIOR_NOISE_MAX,
   maxit = 150L,
   sd_max = 3,
   sd_min = 0.1
@@ -33,7 +33,7 @@ first element zero concentration).}
 
 \item{fit_noise}{Logical; fit the noise factor (otherwise it is 1).}
 
-\item{noise_max}{Upper limit of the noise factor.}
+\item{noise_max}{Upper limit of the noise factor (default \link{POSTERIOR_NOISE_MAX}, 7).}
 
 \item{maxit}{Iteration limit of the optimiser.}
 

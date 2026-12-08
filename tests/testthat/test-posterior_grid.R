@@ -28,7 +28,7 @@ test_that("intervals cover the truth near the nominal rate and stamps are writte
   r <- posterior_group(s$plates, s$pop, "logistic4", s$grid, n_draws = 60)
   expect_equal(r$samples[[1]]$prior_source[1], "fitted")
   expect_equal(r$samples[[1]]$prior_zero_prob[1], 0.05)
-  expect_true(r$samples[[1]]$noise_factor[1] >= 1 && r$samples[[1]]$noise_factor[1] <= 4)
+  expect_true(r$samples[[1]]$noise_factor[1] >= 1 && r$samples[[1]]$noise_factor[1] <= POSTERIOR_NOISE_MAX)
   tr <- unlist(lapply(s$plates, `[[`, "truth")); d <- do.call(rbind, r$samples)
   cov <- mean(tr >= pmax(d$post_q_lo - 0.01 * 10^s$lq, 0) & tr <= d$post_q_hi, na.rm = TRUE)
   expect_gt(cov, 0.90)
@@ -66,7 +66,7 @@ test_that("too few samples and no stored prior uses the default prior and says s
   expect_equal(d$prior_source[1], "default")
   expect_equal(d$prior_location[1], s$lq + POSTERIOR_DEFAULT_OFFSET)
   expect_equal(d$prior_sd[1], POSTERIOR_DEFAULT_SD); expect_equal(d$prior_zero_prob[1], 0.05)
-  expect_equal(d$posterior_rule[1], "post-1.2")
+  expect_equal(d$posterior_rule[1], "post-1.3")
   expect_true(any(d$post_status == "ok"))
   expect_equal(r$prior$location, d$prior_location[1])
   # a stored prior still wins, and enough samples still fit their own prior
@@ -114,7 +114,7 @@ test_that("calib_samples DDL carries the posterior columns", {
   expect_equal(calib_schema_version(), "0.8.0")
 })
 
-test_that("a group whose samples cover the whole range gets a bounded prior, not a runaway one (post-1.2)", {
+test_that("a group whose samples cover the whole range gets a bounded prior, not a runaway one (post-1.3)", {
   s <- sim_group(n = 400, np = 2, seed = 5)
   for (j in seq_along(s$plates)) {              # concentrations spread over the whole grid, a third beyond the ceiling
     set.seed(10 + j); xt <- runif(400, s$lq - 1, 3.4)
@@ -127,4 +127,31 @@ test_that("a group whose samples cover the whole range gets a bounded prior, not
   expect_true(pr$location >= min(s$grid$g) && pr$location <= max(s$grid$g))
   d <- do.call(rbind, r$samples); expect_equal(d$prior_sd[1], pr$sd)
   expect_true(any(d$post_status == "above_standards")); expect_true(any(d$post_status == "ok"))
+})
+
+test_that("noise cap is 7; a group with 6x scatter recovers k near 6 (capped), a normal group near 1 (0.14.2)", {
+  expect_equal(POSTERIOR_NOISE_MAX, 7)
+  expect_equal(formals(posterior_fit_prior)$noise_max, quote(POSTERIOR_NOISE_MAX))
+  expect_equal(formals(posterior_group)$noise_max, quote(POSTERIOR_NOISE_MAX))
+  s6 <- sim_group(n = 300, nm = 6, seed = 21)
+  r6 <- posterior_group(s6$plates, s6$pop, "logistic4", s6$grid, n_draws = 40)
+  # uncapped k was 7.02 for 6x scatter, so with cap 7 it may sit at the cap
+  expect_gt(r6$prior$noise_factor, 4.5); expect_lte(r6$prior$noise_factor, 7 + 1e-8)
+  s1 <- sim_group(n = 300, nm = 1, seed = 22)
+  r1 <- posterior_group(s1$plates, s1$pop, "logistic4", s1$grid, n_draws = 40)
+  expect_lt(r1$prior$noise_factor, 1.5)
+})
+
+test_that("post_p_below_lloq stays within [0, 1] (0.14.2)", {
+  s <- sim_group(n = 200, nm = 3, seed = 31)
+  d <- do.call(rbind, posterior_group(s$plates, s$pop, "logistic4", s$grid, n_draws = 30)$samples)
+  expect_true(all(d$post_p_below_lloq >= 0 & d$post_p_below_lloq <= 1, na.rm = TRUE))
+  src <- paste(deparse(body(posterior_summarize)), collapse = " ")
+  expect_true(grepl("min(max(sum(w[grid$below]), 0), 1)", src, fixed = TRUE))
+})
+
+test_that("a group with 12x scatter sits exactly at the cap (0.14.2)", {
+  s12 <- sim_group(n = 300, nm = 12, seed = 21)
+  r12 <- posterior_group(s12$plates, s12$pop, "logistic4", s12$grid, n_draws = 40)
+  expect_equal(r12$prior$noise_factor, POSTERIOR_NOISE_MAX, tolerance = 1e-8)
 })

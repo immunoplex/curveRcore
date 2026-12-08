@@ -214,6 +214,7 @@ reference:
   - posterior_default_prior
   - POSTERIOR_DEFAULT_OFFSET
   - POSTERIOR_DEFAULT_SD
+  - POSTERIOR_NOISE_MAX
   - POSTERIOR_RULE_VERSION
 
 - title: Example data sets
