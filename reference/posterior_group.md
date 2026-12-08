@@ -18,7 +18,7 @@ posterior_group(
   min_samples = 20L,
   n_draws = 300L,
   fit_noise = TRUE,
-  noise_max = 4,
+  noise_max = POSTERIOR_NOISE_MAX,
   seed = 1L,
   default_prior = TRUE
 )

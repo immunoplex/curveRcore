@@ -1,5 +1,28 @@
 # Changelog
 
+## curveRcore 0.14.2
+
+- **The group noise-factor cap is raised from 4 to 7.** New exported
+  constant `POSTERIOR_NOISE_MAX` (7) is the default of `noise_max` in
+  [`posterior_fit_prior()`](https://immunoplex.github.io/curveRcore/reference/posterior_fit_prior.md)
+  and
+  [`posterior_group()`](https://immunoplex.github.io/curveRcore/reference/posterior_group.md);
+  the lower bound stays 1. On project 50, 33 of 110 fit groups sat at
+  the old cap of 4, i.e. their samples scatter at least 4 times more
+  than the standards, so their intervals were too narrow. The
+  `noise_factor` column description now states the cap. Why 7: a group
+  at the cap is flagged (its samples scatter at least 7 times more than
+  the standards), not widened without limit; a flag at 7 is still
+  informative and should move more than half of the groups that sat at
+  the old cap of 4 off the cap.
+- `post_p_below_lloq` is clamped to \[0, 1\] (15 rows on project 50
+  exceeded 1 by under 1e-9 from rounding).
+- Correction to the 0.14.1 entry: the share of samples above the upper
+  asymptote ranged from 0.4% to 38% (not 10% to 38%).
+- `POSTERIOR_RULE_VERSION` is now “post-1.3”. Tests: k bound and version
+  strings updated; new tests for a group with 6 times the scatter (k
+  near 6), a normal group (k near 1) and the clamp.
+
 ## curveRcore 0.14.1
 
 - **The fitted prior is bounded.** On real data (project 50, a first run
@@ -7,9 +30,9 @@
   optimiser’s limit in 72 of 110 fit groups: spread (SD) 20 on the log10
   scale and a location far outside the concentration grid (up to 780
   log10 units from the LLOQ). The samples of such groups cover the whole
-  response range, with 10% to 38% above the upper asymptote, so the data
-  do not support a narrower assumption, and past an SD of about 3 the
-  prior is flat over the 8 log10 units of the grid in any case.
+  response range, with 0.4% to 38% above the upper asymptote, so the
+  data do not support a narrower assumption, and past an SD of about 3
+  the prior is flat over the 8 log10 units of the grid in any case.
   [`posterior_fit_prior()`](https://immunoplex.github.io/curveRcore/reference/posterior_fit_prior.md)
   now searches with the spread between `sd_min` (0.1) and `sd_max` (3)
   and the location inside the range of the grid; a fitted SD at 3
@@ -62,10 +85,11 @@
   prior: a point mass at zero (5% by default, fixed) and a lognormal
   fitted to the fit group’s samples (or borrowed from a stored record).
   The prior acts on dilution-corrected concentration.
-- A group noise factor k (between 1 and 4) multiplies the sample noise
-  and is estimated with the prior, so intervals widen when samples are
-  noisier than the standards (simulation: coverage 71-86% without,
-  96-97% with, at 2-3 times the noise).
+- A group noise factor k (between 1 and 7 since 0.14.2; 4 before)
+  multiplies the sample noise and is estimated with the prior, so
+  intervals widen when samples are noisier than the standards
+  (simulation: coverage 71-86% without, 96-97% with, at 2-3 times the
+  noise).
 - Samples whose signal lies above the range of the standards get
   `post_status = "above_standards"` and no prior-based values.
   Quantiles/means that run into the top of the grid are `NA`.

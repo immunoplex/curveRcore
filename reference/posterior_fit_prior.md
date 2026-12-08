@@ -15,7 +15,7 @@ posterior_fit_prior(
   zero_prob = 0.05,
   prior = NULL,
   fit_noise = TRUE,
-  noise_max = 4,
+  noise_max = POSTERIOR_NOISE_MAX,
   maxit = 150L,
   sd_max = 3,
   sd_min = 0.1
@@ -54,7 +54,9 @@ posterior_fit_prior(
 
 - noise_max:
 
-  Upper limit of the noise factor.
+  Upper limit of the noise factor (default
+  [POSTERIOR_NOISE_MAX](https://immunoplex.github.io/curveRcore/reference/POSTERIOR_NOISE_MAX.md),
+  7).
 
 - maxit:
 

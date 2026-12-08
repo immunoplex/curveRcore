@@ -345,6 +345,9 @@ group noise factor).
 - [`POSTERIOR_DEFAULT_SD`](https://immunoplex.github.io/curveRcore/reference/POSTERIOR_DEFAULT_SD.md)
   : SD (log10) of the default prior
 
+- [`POSTERIOR_NOISE_MAX`](https://immunoplex.github.io/curveRcore/reference/POSTERIOR_NOISE_MAX.md)
+  : Upper cap of the group noise factor
+
 - [`POSTERIOR_RULE_VERSION`](https://immunoplex.github.io/curveRcore/reference/POSTERIOR_RULE_VERSION.md)
   : Version of the prior-based posterior rule
 
