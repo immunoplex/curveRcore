@@ -35,8 +35,13 @@ also masks them.}
 
 \item{n_params, min_levels}{Guard, as in \code{\link[=hook_mask]{hook_mask()}}.}
 
+\item{...}{Passed on to \code{\link[=detect_low_end]{detect_low_end()}}.}
+
 \item{curve_col, dilution_col, include_col}{Column names. Larger dilution =
 more dilute.}
+
+\item{reason_col}{Name of the column that records why a well is excluded
+(default \code{"exclusion_reason"}).}
 }
 \value{
 \code{data} with \code{attr(., "low_end_summary")} and

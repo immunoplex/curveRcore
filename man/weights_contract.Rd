@@ -21,7 +21,7 @@ A data frame with columns \code{table}, \code{column}, \code{type}, \code{key},
 Describes \code{madi_results.calib_weights} (one row per sample and method) and
 \code{madi_results.calib_weights_fit} (one row per multiplate group and method):
 column names, types, keys, which model each column applies to, and a short
-plain-language description. \code{R/calib_schema.sql} holds the DDL; this function
+plain-language description. \code{inst/sql/calib_schema.sql} holds the DDL; this function
 is the same definition in a form code can check against, and a package test
 keeps the two in sync.
 }

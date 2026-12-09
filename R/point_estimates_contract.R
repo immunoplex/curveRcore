@@ -3,7 +3,7 @@
 # controls (madi_results.calib_controls, new in 0.7.0) and calibrators (the
 # estimate columns added to madi_results.calib_standards in 0.7.0).
 #
-# R/calib_schema.sql holds the DDL; this file holds the same definition in a
+# inst/sql/calib_schema.sql holds the DDL; this file holds the same definition in a
 # form code can check against (the worker before writing, I-SPI for help pages
 # and exports). A test keeps the two in sync. Design: calib_points_SPEC.md.
 # =============================================================================
@@ -114,7 +114,7 @@
 #' method; new in 0.7.0) and `madi_results.calib_standards` (one row per standard
 #' point, curve and method; estimate columns added in 0.7.0): column names, types,
 #' keys, the version that added each column, and a short plain-language
-#' description. `R/calib_schema.sql` holds the DDL; a package test keeps the two in
+#' description. `inst/sql/calib_schema.sql` holds the DDL; a package test keeps the two in
 #' sync. Design: `calib_points_SPEC.md`.
 #'
 #' The estimate columns mean the same as in `calib_samples`, with two additions

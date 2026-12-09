@@ -11,7 +11,7 @@
 #' Version of the calib schema defined by this package
 #'
 #' The version recorded in `madi_results.schema_version` (component
-#' `calib_schema`) when `R/calib_schema.sql` is applied. A database is compatible
+#' `calib_schema`) when `inst/sql/calib_schema.sql` is applied. A database is compatible
 #' with this package's contract when its latest `calib_schema` row is at least
 #' this version.
 #'
@@ -19,7 +19,7 @@
 #' @examples
 #' calib_schema_version()
 #' @export
-calib_schema_version <- function() "0.8.0"
+calib_schema_version <- function() "0.9.0"
 
 
 #' Composite release manifest

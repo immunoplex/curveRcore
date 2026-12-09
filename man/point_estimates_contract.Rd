@@ -25,7 +25,7 @@ Describes \code{madi_results.calib_controls} (one row per control well, curve an
 method; new in 0.7.0) and \code{madi_results.calib_standards} (one row per standard
 point, curve and method; estimate columns added in 0.7.0): column names, types,
 keys, the version that added each column, and a short plain-language
-description. \code{R/calib_schema.sql} holds the DDL; a package test keeps the two in
+description. \code{inst/sql/calib_schema.sql} holds the DDL; a package test keeps the two in
 sync. Design: \code{calib_points_SPEC.md}.
 }
 \details{

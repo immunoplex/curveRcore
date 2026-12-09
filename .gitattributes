@@ -1,0 +1,2 @@
+inst/sql/** -text
+inst/scripts/*.sh text eol=lf

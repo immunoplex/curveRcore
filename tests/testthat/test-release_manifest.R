@@ -28,7 +28,7 @@ test_that("manifest_json writes valid, stable JSON", {
 })
 
 test_that("calib_schema.sql records calib_schema_version() and adds calib_run.manifest", {
-  p <- testthat::test_path("..", "..", "R", "calib_schema.sql")
+  p <- testthat::test_path("..", "..", "inst", "sql", "calib_schema.sql")
   testthat::skip_if(!file.exists(p), "calib_schema.sql not available (installed package)")
   sql <- paste(readLines(p, warn = FALSE), collapse = "\n")
   expect_match(sql, sprintf("VALUES \\('calib_schema', '%s'", gsub(".", "\\.", calib_schema_version(), fixed = TRUE)))
