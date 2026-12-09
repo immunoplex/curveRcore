@@ -226,6 +226,17 @@ schema_migration_sql <- function(con, target_con, file = NULL,
   for (r in rows(rbind(d$triggers$missing[, names(d$triggers$changed)[names(d$triggers$changed) %in% names(d$triggers$missing)], drop = FALSE],
                        d$triggers$changed[, names(d$triggers$changed)[names(d$triggers$changed) %in% names(d$triggers$missing)], drop = FALSE])))
     E("trigger", paste0("DROP TRIGGER IF EXISTS ", .qi(r$name), " ON ", .qn(r$schema, r$tbl), ";\n", .stmt(r$def)))
+  # probable renames: the same definition under another name. Not added a second time.
+  for (k in c("constraints", "indexes")) {
+    rn <- d[[k]]$renamed
+    if (is.null(rn) || !nrow(rn)) next
+    for (r in rows(rn))
+      R("rename", paste0(r$schema, ".", r$tbl, ": ", if (k == "constraints") "constraint " else "index ", r$old, " -> ", r$new),
+        paste0("The database has ", r$old, " and the snapshot calls the same definition ", r$new,
+               ". Renaming is safe if nothing refers to the old name; the snapshot's name is the one new databases get."),
+        if (k == "constraints") paste0("ALTER TABLE ONLY ", .qn(r$schema, r$tbl), " RENAME CONSTRAINT ", .qi(r$old), " TO ", .qi(r$new), ";")
+        else paste0("ALTER INDEX ", .qn(r$schema, r$old), " RENAME TO ", .qi(r$new), ";"))
+  }
   # extras: reported, never dropped
   ext <- function(k, label) for (r in rows(d[[k]]$extra))
     R("extra", paste0(label, " ", .obj_label(k, r)), "In the database, not in the snapshot. Never dropped by this script.", NULL)
