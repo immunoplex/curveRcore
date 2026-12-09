@@ -1281,8 +1281,9 @@ END $do$;
 -- ----------------------------------------------------------------------------
 -- Indexes the live database has and the production dump did not carry (found by
 -- the 0.15.0 comparison). curve_lookup_multiplate_group_idx and
--- ix_curve_lookup_group index the same column; both exist live and are both
--- kept so that the drift test agrees; dropping one is a separate decision.
+-- ix_curve_lookup_group index the same column. The owner decided to KEEP BOTH:
+-- curve_lookup is the essential linking table between the raw data and the
+-- calib_* tables, and both exist live.
 -- ----------------------------------------------------------------------------
 CREATE INDEX IF NOT EXISTS curve_lookup_multiplate_group_idx ON madi_results.curve_lookup USING btree (multiplate_group_id);
 CREATE INDEX IF NOT EXISTS ix_curve_lookup_scope ON madi_results.curve_lookup USING btree (project_id, study_accession, experiment_accession);

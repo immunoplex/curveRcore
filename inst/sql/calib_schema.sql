@@ -8,10 +8,10 @@
 -- model_name)->calib_fit ON DELETE CASCADE, exactly like calib_param/calib_loo;
 -- NO method CHECK on children; job_id varchar(64) + created_at like calib_loo).
 --
--- PREREQUISITE (external, not created here): madi_results.curve_lookup — the
--- injection/lookup table that calib_fit / calib_diagnostics / calib_grid /
--- calib_samples / calib_controls FK to; and madi_results.xmap_header (plate
--- acquisition date), read by the calib_controls_qc view.
+-- PREREQUISITE: core_schema.sql is loaded FIRST. It creates madi_results.curve_lookup
+-- (the linking table that calib_fit / calib_diagnostics / calib_grid / calib_samples /
+-- calib_controls FK to) and madi_results.xmap_header (plate acquisition date, read by
+-- the calib_controls_qc view). Both files are required; neither is optional.
 --
 -- Idempotent (IF NOT EXISTS). Safe to re-run against the live DB.
 -- ============================================================================
