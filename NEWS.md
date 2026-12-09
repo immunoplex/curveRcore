@@ -1,3 +1,8 @@
+# curveRcore 0.15.2
+
+* **The structure fingerprint of a generated migration no longer depends on the server version.** The precondition of a generated script compares the database's fingerprint with the one the script was made for. The fingerprint used the text PostgreSQL writes for check expressions and indexes, which differs between server versions (the same two check constraints of the production database read differently on PostgreSQL 14 and 16), so a script generated from a copy loaded on one version would have **refused to run** on a database of another. Constraints now enter the fingerprint by name, kind, columns and the table and columns they point to; indexes by name, table, uniqueness and columns; columns as before (name, type, nullability, default). On the production structure the fingerprint is now identical on the server (PostgreSQL 14.12) and on its copy loaded into PostgreSQL 16. A change inside a check expression no longer changes the fingerprint; `schema_drift()` finds it. No change to the schema (0.9.1) or to any model code.
+* Found when preparing the first real migration for the production database.
+
 # curveRcore 0.15.1
 
 * **Found by running the generator on the production structure (the first real-state test of 0.15.0):** four check constraints had the right definition under another name. Production calls them `calib_draws_param_scope_chk`, `calib_draws_sample_kind_chk`, `calib_samples_censor_class_chk` and `calib_samples_censor_type_chk`; the 0.15.0 snapshot left them unnamed, so PostgreSQL named them `..._check`. The snapshot now names them as production does, so a generated script no longer adds a second copy of each. Schema 0.9.1; only databases built from the snapshot are affected (production already has these names).

@@ -172,6 +172,11 @@ schema_introspect <- function(con, scope = schema_scope()) {
 # The SQL of the structure fingerprint: an md5 over the managed schemas' columns,
 # constraints and indexes, in a fixed order. It is run both here and inside the
 # generated script's precondition, so the two agree by construction.
+# The structure fingerprint is meant to stay the same for the same structure on different server
+# versions (a script generated from a copy loaded on one version is run on a database of
+# another). So constraints and indexes enter it by name, kind, columns and targets, NOT by the
+# text PostgreSQL writes for a check expression or an index, which differs between versions
+# (a change inside a check expression is found by schema_drift(), not by the fingerprint).
 .fingerprint_sql <- function(schemas) paste0("
 SELECT md5(coalesce(string_agg(x, '|' ORDER BY x), '')) FROM (
   SELECT 'c:' || n.nspname || '.' || c.relname || '.' || a.attname || ':' ||
@@ -182,11 +187,22 @@ SELECT md5(coalesce(string_agg(x, '|' ORDER BY x), '')) FROM (
   LEFT JOIN pg_attrdef d ON d.adrelid = c.oid AND d.adnum = a.attnum
   WHERE n.nspname IN (", .in_list(schemas), ") AND c.relkind IN ('r', 'p')
   UNION ALL
-  SELECT 'k:' || n.nspname || '.' || c.relname || '.' || k.conname || ':' || pg_get_constraintdef(k.oid)
+  SELECT 'k:' || n.nspname || '.' || c.relname || '.' || k.conname || ':' || k.contype::text || ':' ||
+         coalesce((SELECT string_agg(a.attname, ',' ORDER BY u.ord)
+                     FROM unnest(k.conkey) WITH ORDINALITY u(attnum, ord)
+                     JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = u.attnum), '') || ':' ||
+         coalesce(k.confrelid::regclass::text, '') || ':' ||
+         coalesce((SELECT string_agg(a.attname, ',' ORDER BY u.ord)
+                     FROM unnest(k.confkey) WITH ORDINALITY u(attnum, ord)
+                     JOIN pg_attribute a ON a.attrelid = k.confrelid AND a.attnum = u.attnum), '')
   FROM pg_constraint k JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname IN (", .in_list(schemas), ") AND k.contype IN ('p', 'u', 'f', 'c') AND c.relkind IN ('r', 'p')
   UNION ALL
-  SELECT 'i:' || n.nspname || '.' || ic.relname || ':' || pg_get_indexdef(i.indexrelid)
+  SELECT 'i:' || n.nspname || '.' || ic.relname || ':' || t.relname || ':' || i.indisunique::text || ':' ||
+         coalesce((SELECT string_agg(a.attname, ',' ORDER BY u.ord)
+                     FROM unnest(i.indkey::int2[]) WITH ORDINALITY u(attnum, ord)
+                     JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = u.attnum), '') || ':' ||
+         (i.indexprs IS NOT NULL)::text || ':' || (i.indpred IS NOT NULL)::text
   FROM pg_index i JOIN pg_class ic ON ic.oid = i.indexrelid JOIN pg_class t ON t.oid = i.indrelid
   JOIN pg_namespace n ON n.oid = t.relnamespace
   WHERE n.nspname IN (", .in_list(schemas), ")
@@ -194,9 +210,12 @@ SELECT md5(coalesce(string_agg(x, '|' ORDER BY x), '')) FROM (
 
 #' The structure fingerprint of a database
 #'
-#' An md5 over the columns, constraints and indexes of the managed schemas. A
-#' generated migration records it and checks it before changing anything, so a
-#' script made for one database is not run blindly on another.
+#' An md5 over the columns (name, type, nullability, default), the constraints (name, kind,
+#' columns, referenced table and columns) and the indexes (name, table, uniqueness, columns)
+#' of the managed schemas. A generated migration records it and checks it before changing
+#' anything, so a script made for one database is not run blindly on another. It does not
+#' include the text of check expressions, view and function bodies, which PostgreSQL writes
+#' differently from one server version to another; [schema_drift()] compares those.
 #'
 #' @inheritParams schema_introspect
 #' @return A character string.
