@@ -7,6 +7,32 @@
 # report and what the generated script does. Skipped without PostgreSQL.
 # =============================================================================
 
+test_that("the structure fingerprint follows names, columns and keys, not the text of a check expression", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  f0 <- schema_fingerprint(pr$pc)
+  expect_identical(f0, schema_fingerprint(pr$tc))
+  # a change inside a check expression leaves the fingerprint alone (that text differs between server
+  # versions) and is found by the drift test
+  pg_psql(pr$p, sql = paste(
+    "ALTER TABLE madi_results.calib_fit DROP CONSTRAINT calib_fit_method_check;",
+    "ALTER TABLE madi_results.calib_fit ADD CONSTRAINT calib_fit_method_check CHECK (method = ANY (ARRAY['frequentist'::text, 'bayesian'::text, 'other'::text]));"))
+  expect_identical(f0, schema_fingerprint(pr$pc))
+  expect_true(any(schema_drift(pr$pc, pr$tc)$object == "madi_results.calib_fit.calib_fit_method_check"))
+  # but a new column, a renamed constraint, a changed index and a dropped key each change it
+  changes <- list(
+    "ALTER TABLE madi_results.calib_fit ADD COLUMN extra_col integer;",
+    "ALTER TABLE madi_results.calib_fit RENAME CONSTRAINT calib_fit_method_check TO calib_fit_method_chk2;",
+    "DROP INDEX madi_results.idx_calib_fit_best; CREATE INDEX idx_calib_fit_best ON madi_results.calib_fit (curve_id);",
+    "ALTER TABLE madi_lumi_users.project_users DROP CONSTRAINT project_users_project_id_fkey;")
+  for (sql in changes) {
+    q <- new_pair()
+    expect_identical(schema_fingerprint(q$pc), f0, info = sql)
+    pg_psql(q$p, sql = sql)
+    expect_false(identical(schema_fingerprint(q$pc), f0), info = sql)
+  }
+})
+
 test_that("a database built from the snapshot has no drift, and the load is repeatable", {
   skip_if_no_pg()
   pr <- new_pair()
