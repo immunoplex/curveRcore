@@ -1,3 +1,9 @@
+# curveRcore 0.15.1
+
+* **Found by running the generator on the production structure (the first real-state test of 0.15.0):** four check constraints had the right definition under another name. Production calls them `calib_draws_param_scope_chk`, `calib_draws_sample_kind_chk`, `calib_samples_censor_class_chk` and `calib_samples_censor_type_chk`; the 0.15.0 snapshot left them unnamed, so PostgreSQL named them `..._check`. The snapshot now names them as production does, so a generated script no longer adds a second copy of each. Schema 0.9.1; only databases built from the snapshot are affected (production already has these names).
+* **The generator and the drift test recognise a probable rename.** A constraint or index that is missing and one that is extra on the same table with the same definition are reported as one object under two names (`status = "renamed"` in `schema_drift()`) and become a REVIEW block with the commented `RENAME` statement, instead of an added duplicate and a stray object. A person decides; nothing is renamed by the script.
+* The first generated script for the production structure: ten tables, their constraints and six indexes, and no REVIEW block other than the renames above. 98 objects of the database that are not in the snapshot were reported and none was dropped.
+
 # curveRcore 0.15.0
 
 * **BREAKING for anything that reads the SQL file: the schema is now a tested snapshot in `inst/sql/`, in two files, and `R/calib_schema.sql` is gone.** `core_schema.sql` (projects, the raw assay tables, the curve registry, the settings functions, the `*_for_fit` views, their triggers and sequences) loads first; `calib_schema.sql` (the `calib_*` tables) loads second. Both are required. A new database loads them with `psql`; the release carries both files and `SHA256SUMS`. The snapshot is the single source of the schema: a change is made by editing it, testing it and releasing. `calib_schema_version()` is now `"0.9.0"`.

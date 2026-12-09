@@ -158,6 +158,27 @@ schema_allowed_differences <- function() {
       out[[k]][[part]] <- d[!h, , drop = FALSE]
     }
   }
+  # A missing and an extra object on the same table with the SAME definition are most likely one
+  # object under two names (a rename), not a new object and a stray one. They are paired here, and
+  # reported as a rename for a person to decide; the generator never adds a second copy.
+  empty_ren <- data.frame(schema = character(), tbl = character(), old = character(), new = character(),
+                          stringsAsFactors = FALSE)
+  pair <- function(k, keyfun) {
+    m <- out[[k]]$missing; e <- out[[k]]$extra
+    out[[k]]$renamed <<- empty_ren
+    if (!nrow(m) || !nrow(e)) return(invisible())
+    km <- keyfun(m); ke <- keyfun(e)
+    hit <- match(km, ke)
+    ok <- !is.na(hit) & !duplicated(hit)
+    if (!any(ok)) return(invisible())
+    out[[k]]$renamed <<- data.frame(schema = m$schema[ok], tbl = m$tbl[ok], old = e$name[hit[ok]],
+                                    new = m$name[ok], stringsAsFactors = FALSE)
+    out[[k]]$missing <<- m[!ok, , drop = FALSE]
+    out[[k]]$extra <<- e[-hit[ok], , drop = FALSE]
+    invisible()
+  }
+  pair("constraints", function(d) paste(d$schema, d$tbl, d$def, sep = "|"))
+  pair("indexes", function(d) paste(d$schema, d$tbl, mapply(function(def, nm) sub(paste0(" ", nm, " ON "), " <name> ON ", def, fixed = TRUE), d$def, d$name), sep = "|"))
   out$allowed_found <- if (length(allowed_found)) do.call(rbind, allowed_found) else
     data.frame(kind = character(), schema = character(), tbl = character(), name = character(),
                status = character(), stringsAsFactors = FALSE)
@@ -212,6 +233,14 @@ schema_drift <- function(con, target_con, allowed = schema_allowed_differences()
     add(k, "missing", d[[k]]$missing, "missing")
     add(k, "extra", d[[k]]$extra, "extra")
     if (nrow(d[[k]]$changed)) add(k, "changed", d[[k]]$changed, "different", d[[k]]$changed$.detail)
+  }
+  for (k in c("constraints", "indexes")) {
+    rn <- d[[k]]$renamed
+    if (!is.null(rn) && nrow(rn))
+      rows[[length(rows) + 1L]] <- data.frame(
+        kind = c(constraints = "constraint", indexes = "index")[[k]],
+        object = paste0(rn$schema, ".", rn$tbl, ": ", rn$old, " -> ", rn$new), status = "renamed",
+        detail = "same definition under another name", stringsAsFactors = FALSE)
   }
   res <- if (length(rows)) do.call(rbind, rows) else
     data.frame(kind = character(), object = character(), status = character(), detail = character(),

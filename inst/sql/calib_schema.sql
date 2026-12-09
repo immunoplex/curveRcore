@@ -159,13 +159,15 @@ CREATE TABLE IF NOT EXISTS madi_results.calib_draws (
     method text NOT NULL,
     model_name text NOT NULL,
     term text NOT NULL,
-    param_scope text NOT NULL CHECK (param_scope IN ('curve', 'population')),
-    sample_kind text CHECK (sample_kind IN ('posterior', 'mvn', 'fixed')),
+    param_scope text NOT NULL,
+    sample_kind text,
     draws double precision[] NOT NULL,
     n_draws integer NOT NULL,
     job_id character varying(64),
     created_at timestamp with time zone DEFAULT now(),
     CONSTRAINT calib_draws_pkey PRIMARY KEY (curve_id, method, model_name, term, param_scope),
+    CONSTRAINT calib_draws_param_scope_chk CHECK (param_scope = ANY (ARRAY['curve'::text, 'population'::text])),
+    CONSTRAINT calib_draws_sample_kind_chk CHECK (sample_kind = ANY (ARRAY['posterior'::text, 'mvn'::text, 'fixed'::text])),
     CONSTRAINT calib_draws_curve_id_method_model_name_fkey FOREIGN KEY (curve_id, method, model_name) REFERENCES madi_results.calib_fit(curve_id, method, model_name) ON DELETE CASCADE
 );
 
@@ -282,9 +284,8 @@ CREATE TABLE IF NOT EXISTS madi_results.calib_samples (
     predicted_log10_concentration numeric,
     pcov_gate_class text,
     agroup character varying(128),
-    censor_class text CHECK (censor_class IN ('quantified','lod_to_lloq','below_lod',
-                                              'below_lloq','above_uloq','saturated','no_response')),
-    censor_type text CHECK (censor_type IN ('none','left','interval','right')),
+    censor_class text,
+    censor_type text,
     censor_lower double precision,
     censor_upper double precision,
     conc_q_lo double precision,
@@ -299,6 +300,8 @@ CREATE TABLE IF NOT EXISTS madi_results.calib_samples (
     created_at timestamp with time zone DEFAULT now(),
     CONSTRAINT calib_samples_pkey PRIMARY KEY (curve_id, method, sampleid, patientid, timeperiod, dilution),
     CONSTRAINT calib_samples_curve_id_fkey FOREIGN KEY (curve_id) REFERENCES madi_results.curve_lookup(curve_id) ON DELETE CASCADE,
+    CONSTRAINT calib_samples_censor_class_chk CHECK (censor_class = ANY (ARRAY['quantified'::text, 'lod_to_lloq'::text, 'below_lod'::text, 'below_lloq'::text, 'above_uloq'::text, 'saturated'::text, 'no_response'::text])),
+    CONSTRAINT calib_samples_censor_type_chk CHECK (censor_type = ANY (ARRAY['none'::text, 'left'::text, 'interval'::text, 'right'::text])),
     CONSTRAINT calib_samples_pcov_gate_class_chk CHECK (((pcov_gate_class IS NULL) OR (pcov_gate_class = ANY (ARRAY['belowLLOQ'::text, 'inDynamicRange'::text, 'aboveULOQ'::text]))))
 );
 
@@ -907,7 +910,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_calib_schema_help_note
 
 
 -- ============================================================================
--- Schema version (0.9.0). One row per component and version applied; the
+-- Schema version (0.9.1). One row per component and version applied; the
 -- latest row per component is the version in force. Shown by I-SPI and carried
 -- in the release manifest. Applying this file records its own version; it must
 -- equal curveRcore::calib_schema_version() (a package test checks this).
@@ -922,13 +925,13 @@ CREATE TABLE IF NOT EXISTS madi_results.schema_version (
 );
 
 INSERT INTO madi_results.schema_version (component, version, description)
-VALUES ('calib_schema', '0.9.0',
-        'curveRcore calib_* contract: stored fit diagnostics and pattern results, card library, schema ledger and schema help')
+VALUES ('calib_schema', '0.9.1',
+        'curveRcore calib_* contract: stored fit diagnostics and pattern results, card library, schema ledger and schema help; check names as in production')
 ON CONFLICT (component, version) DO NOTHING;
 
 -- The ledger: this load is the first row. The snapshot's own hash cannot be written
 -- into the file it hashes, so it is NULL here (the release carries SHA256SUMS).
 INSERT INTO madi_results.schema_migrations (kind, schema_version, curvercore_version, note)
-SELECT 'snapshot', '0.9.0', '0.15.0', 'loaded from calib_schema.sql'
+SELECT 'snapshot', '0.9.1', '0.15.1', 'loaded from calib_schema.sql'
 WHERE NOT EXISTS (SELECT 1 FROM madi_results.schema_migrations
-                  WHERE kind = 'snapshot' AND schema_version = '0.9.0');
+                  WHERE kind = 'snapshot' AND schema_version = '0.9.1');

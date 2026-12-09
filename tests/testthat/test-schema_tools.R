@@ -251,6 +251,36 @@ test_that("a view whose logic changed is found, and restored by the script", {
   expect_equal(nrow(schema_drift(pr$pc, pr$tc)), 0L)
 })
 
+test_that("a constraint or index under another name is reported as a rename and not added again", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  r <- pg_psql(pr$p, sql = paste(
+    "ALTER TABLE madi_results.calib_samples RENAME CONSTRAINT calib_samples_censor_type_chk TO calib_samples_censor_type_check;",
+    "ALTER INDEX madi_results.idx_calib_fit_best RENAME TO idx_calib_fit_best_old;"))
+  expect_equal(r$status, 0L, info = r$out)
+  d <- schema_drift(pr$pc, pr$tc)
+  expect_equal(sum(d$status == "renamed"), 2L)
+  expect_false(any(d$status %in% c("missing", "extra")))
+  expect_true(any(d$kind == "constraint" & grepl("censor_type_check -> calib_samples_censor_type_chk", d$object, fixed = TRUE)))
+  expect_true(any(d$kind == "index" & grepl("idx_calib_fit_best_old -> idx_calib_fit_best", d$object, fixed = TRUE)))
+  sc <- write_script(pr)
+  expect_equal(attr(sc$m, "n_executable"), 0L)
+  rv <- attr(sc$m, "review")
+  expect_equal(sum(rv$what == "rename"), 2L); expect_equal(sum(rv$what == "extra"), 0L)
+  txt <- strsplit(as.character(sc$m), "\n")[[1]]
+  ren <- grep("RENAME", txt, fixed = TRUE)
+  expect_length(ren, 2L); expect_true(all(startsWith(txt[ren], "-- ")))      # commented out, a person decides
+  # nothing was added as a second copy, and applying the script changes nothing
+  expect_equal(pg_psql(pr$p, file = sc$file)$status, 0L)
+  n <- DBI::dbGetQuery(pr$pc, "SELECT count(*) FROM pg_constraint WHERE conname LIKE 'calib_samples_censor_type%'")[[1]]
+  expect_equal(as.numeric(n), 1)
+  # once the renames are applied by hand, the database matches the snapshot
+  pg_psql(pr$p, sql = paste(
+    "ALTER TABLE madi_results.calib_samples RENAME CONSTRAINT calib_samples_censor_type_check TO calib_samples_censor_type_chk;",
+    "ALTER INDEX madi_results.idx_calib_fit_best_old RENAME TO idx_calib_fit_best;"))
+  expect_equal(nrow(schema_drift(pr$pc, pr$tc)), 0L)
+})
+
 test_that("the listed difference (project_id > 0 against >= 16) is allowed and named, not changed", {
   skip_if_no_pg()
   pr <- new_pair()
@@ -285,7 +315,9 @@ test_that("a database at the previous release (v0.14.2) reaches the snapshot thr
   a <- pg_psql(p, file = f)
   expect_equal(a$status, 0L, info = a$out)
   d <- schema_drift(pc, tc)
-  # what is left is exactly what needs a decision: the column width
-  expect_true(all(d$kind == "column" & grepl("agroup", d$object, fixed = TRUE)))
+  # what is left is exactly what needs a decision: the column width, and the four checks that
+  # the released 0.14.2 file left unnamed (production, and now the snapshot, call them *_chk)
+  expect_true(all((d$kind == "column" & grepl("agroup", d$object, fixed = TRUE)) | d$status == "renamed"))
+  expect_equal(sum(d$status == "renamed"), 4L)
   expect_equal(attr(schema_migration_sql(pc, tc), "n_executable"), 0L)
 })
