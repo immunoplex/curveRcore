@@ -296,6 +296,7 @@ posterior_summarize <- function(L, prior, grid, dilution = 1, probs = c(0.025, 0
 #'   Default TRUE.
 #' @param n_draws Number of draws used.
 #' @param fit_noise Fit the noise factor.
+#' @param noise_max Upper bound of the group noise factor (default [POSTERIOR_NOISE_MAX]).
 #' @param seed Integer seed for the draw selection.
 #' @return List: `samples` (list of data frames, one per plate, with the
 #'   `post_*` columns and the prior stamp `prior_*`, `noise_factor`) and `prior`.

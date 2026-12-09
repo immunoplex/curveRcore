@@ -1,5 +1,10 @@
 # calib_controls / calib_standards / control_reference: estimates and expected values for controls and calibrators (0.7.0)
 
+> **Since curveRcore 0.15.0** the schema is a tested snapshot in two files, `inst/sql/core_schema.sql` then
+> `inst/sql/calib_schema.sql`, and existing databases reach it through a generated migration
+> (`schema_migration_sql()`); the numbered i-spi-compute migrations are history in `inst/sql/history/`. This
+> document records the design of the release named in its title.
+
 **Goal.** Store, for every control well and every calibrator (standard-curve point),
 the same modelled estimates `calib_samples` holds for test samples: back-calculated
 concentration, precision (pcov), precision gate, censoring, and posterior or
@@ -97,7 +102,7 @@ exactly as before.
    `calib_run.manifest`, `release_manifest()`).
 2. curveRfreq / curveRbayes 0.6.0: `controls =` argument and an
    `estimate_standards` option (defaults leave output unchanged).
-3. i-spi-compute migration 011 (same statements as the 0.7.0 DDL additions, plus the
+3. i-spi-compute migration 011, now `inst/sql/history/011_point_estimates_reference_manifest.sql` (same statements as the 0.7.0 DDL additions, plus the
    `control_for_fit` view) and worker 1.1.0. Applied before the new worker starts;
    additive only, no downtime.
 4. One-off backfill (below) of every curve fitted before 0.7.0.

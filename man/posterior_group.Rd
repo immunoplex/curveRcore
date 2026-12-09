@@ -45,6 +45,8 @@ columns (\code{prior_source = "none"}).}
 
 \item{fit_noise}{Fit the noise factor.}
 
+\item{noise_max}{Upper bound of the group noise factor (default \link{POSTERIOR_NOISE_MAX}).}
+
 \item{seed}{Integer seed for the draw selection.}
 
 \item{default_prior}{Logical; use \code{\link[=posterior_default_prior]{posterior_default_prior()}} in that case.

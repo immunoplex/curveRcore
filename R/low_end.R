@@ -255,6 +255,9 @@ low_end_mask <- function(data, flags, n_params = 5L, min_levels = 5L,
 #'   untouched with empty attributes; `"flag"` records flags only; `"mask"`
 #'   also masks them.
 #' @inheritParams low_end_mask
+#' @param ... Passed on to [detect_low_end()].
+#' @param reason_col Name of the column that records why a well is excluded
+#'   (default `"exclusion_reason"`).
 #' @return `data` with `attr(., "low_end_summary")` and
 #'   `attr(., "low_end_assessment")`.
 #' @export

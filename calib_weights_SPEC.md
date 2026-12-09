@@ -1,5 +1,10 @@
 # calib_weights / calib_weights_fit: integrated precision-weight storage (0.6.0)
 
+> **Since curveRcore 0.15.0** the schema is a tested snapshot in two files, `inst/sql/core_schema.sql` then
+> `inst/sql/calib_schema.sql`, and existing databases reach it through a generated migration
+> (`schema_migration_sql()`); the numbered i-spi-compute migrations are history in `inst/sql/history/`. This
+> document records the design of the release named in its title.
+
 **Goal.** Store precision weights from more than one weighting model in the existing
 two tables, so users download one bundle with one set of weights, and add the
 fields the additive measurement-error model needs. Nothing about the sample
@@ -45,8 +50,11 @@ identifiability. Per-column meaning: `weights_contract()`.
   and bound set, `w_norm` NULL (represented by the bound, not a weight).
 
 ## Applying
-`inst/sql/calib_schema.sql` is idempotent. On the live DB the CREATEs skip and the
-`ALTER TABLE ... ADD COLUMN IF NOT EXISTS` blocks add the columns; on a fresh DB the
-result has the identical column order (verified on a scratch PostgreSQL 16: upgraded
-vs fresh layouts identical; second apply a no-op). i-spi-compute migration 010 is
-the same two ALTER statements.
+This is how the 0.6.0 release was applied; from 0.15.0 see the note at the top.
+`inst/sql/calib_schema.sql` is idempotent: on an existing database the `CREATE`s skip and
+the `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` blocks add the columns; on a new database the
+result has the identical column order (checked on a scratch PostgreSQL 16: upgraded and new
+layouts identical, a second load a no-op). i-spi-compute migration 010, now
+`inst/sql/history/010_calib_weights_model.sql`, is the same two `ALTER` statements. An
+existing database now reaches the snapshot through the script `schema_migration_sql()`
+writes, not by loading the file.
