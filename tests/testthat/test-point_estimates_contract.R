@@ -27,7 +27,7 @@ test_that("the estimate columns are the same for controls and standards", {
 # ---- DDL <-> contract sync ----------------------------------------------------
 
 pe_ddl_path <- function() {
-  p <- testthat::test_path("..", "..", "inst", "sql", "calib_schema.sql")
+  p <- calib_schema_path()
   if (file.exists(p)) p else NA_character_
 }
 pe_ddl_columns <- function(sql, table) {

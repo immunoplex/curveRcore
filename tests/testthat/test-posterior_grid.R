@@ -106,7 +106,7 @@ test_that("a response above what the curve can produce gets no prior-based value
 })
 
 test_that("calib_samples DDL carries the posterior columns", {
-  p <- testthat::test_path("..", "..", "inst", "sql", "calib_schema.sql")
+  p <- calib_schema_path()
   testthat::skip_if(!file.exists(p), "calib_schema.sql not available (installed package)")
   sql <- paste(readLines(p, warn = FALSE), collapse = "\n")
   for (cn in posterior_columns()$column)
