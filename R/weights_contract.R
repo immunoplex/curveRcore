@@ -2,7 +2,7 @@
 # weights_contract.R -- the data contract for madi_results.calib_weights and
 # calib_weights_fit (precision weights from curveRweights).
 #
-# R/calib_schema.sql holds the DDL; this file holds the same definition in a
+# inst/sql/calib_schema.sql holds the DDL; this file holds the same definition in a
 # form code can check against (workers before writing, curveRweights in its
 # tests, I-SPI when building help pages). A test keeps the two in sync.
 # =============================================================================
@@ -90,7 +90,7 @@
 #' Describes `madi_results.calib_weights` (one row per sample and method) and
 #' `madi_results.calib_weights_fit` (one row per multiplate group and method):
 #' column names, types, keys, which model each column applies to, and a short
-#' plain-language description. `R/calib_schema.sql` holds the DDL; this function
+#' plain-language description. `inst/sql/calib_schema.sql` holds the DDL; this function
 #' is the same definition in a form code can check against, and a package test
 #' keeps the two in sync.
 #'

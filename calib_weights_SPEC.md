@@ -5,7 +5,7 @@ two tables, so users download one bundle with one set of weights, and add the
 fields the additive measurement-error model needs. Nothing about the sample
 hierarchy changes.
 
-**Ownership.** The schema is defined here (`R/calib_schema.sql`, mirrored by
+**Ownership.** The schema is defined here (`inst/sql/calib_schema.sql`, mirrored by
 `weights_contract()`); curveRweights produces the values; the i-spi-compute worker
 writes them; I-SPI reads them. A test keeps the DDL and `weights_contract()` in sync.
 
@@ -45,7 +45,7 @@ identifiability. Per-column meaning: `weights_contract()`.
   and bound set, `w_norm` NULL (represented by the bound, not a weight).
 
 ## Applying
-`R/calib_schema.sql` is idempotent. On the live DB the CREATEs skip and the
+`inst/sql/calib_schema.sql` is idempotent. On the live DB the CREATEs skip and the
 `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` blocks add the columns; on a fresh DB the
 result has the identical column order (verified on a scratch PostgreSQL 16: upgraded
 vs fresh layouts identical; second apply a no-op). i-spi-compute migration 010 is

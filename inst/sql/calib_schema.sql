@@ -79,6 +79,8 @@ CREATE TABLE IF NOT EXISTS madi_results.calib_fit (
     CONSTRAINT calib_fit_score_type_check CHECK ((score_type = ANY (ARRAY['aic'::text, 'loo_elpd'::text])))
 );
 
+CREATE INDEX IF NOT EXISTS idx_calib_fit_best ON madi_results.calib_fit USING btree (curve_id, method) WHERE is_best;
+
 
 -- ============================================================================
 -- Children FK -> calib_fit(curve_id, method, model_name)
@@ -279,7 +281,7 @@ CREATE TABLE IF NOT EXISTS madi_results.calib_samples (
     pcov_pass boolean,
     predicted_log10_concentration numeric,
     pcov_gate_class text,
-    agroup character varying(40),
+    agroup character varying(128),
     censor_class text CHECK (censor_class IN ('quantified','lod_to_lloq','below_lod',
                                               'below_lloq','above_uloq','saturated','no_response')),
     censor_type text CHECK (censor_type IN ('none','left','interval','right')),
@@ -296,8 +298,14 @@ CREATE TABLE IF NOT EXISTS madi_results.calib_samples (
     job_id character varying(64),
     created_at timestamp with time zone DEFAULT now(),
     CONSTRAINT calib_samples_pkey PRIMARY KEY (curve_id, method, sampleid, patientid, timeperiod, dilution),
-    CONSTRAINT calib_samples_curve_id_fkey FOREIGN KEY (curve_id) REFERENCES madi_results.curve_lookup(curve_id) ON DELETE CASCADE
+    CONSTRAINT calib_samples_curve_id_fkey FOREIGN KEY (curve_id) REFERENCES madi_results.curve_lookup(curve_id) ON DELETE CASCADE,
+    CONSTRAINT calib_samples_pcov_gate_class_chk CHECK (((pcov_gate_class IS NULL) OR (pcov_gate_class = ANY (ARRAY['belowLLOQ'::text, 'inDynamicRange'::text, 'aboveULOQ'::text]))))
 );
+
+-- Indexes present in the live database and not previously in this file (found by the 0.15.0
+-- comparison); idx_calib_samples_agroup is migration 003.
+CREATE INDEX IF NOT EXISTS idx_calib_samples_patient ON madi_results.calib_samples USING btree (curve_id, patientid);
+CREATE INDEX IF NOT EXISTS idx_calib_samples_agroup ON madi_results.calib_samples USING btree (curve_id, agroup);
 
 -- 0.8.0: prior-based posterior summaries for test samples (posterior_group()), added beside
 -- the existing columns. All nullable; see posterior_columns().
@@ -436,6 +444,8 @@ CREATE TABLE IF NOT EXISTS madi_results.calib_standards (
     mask_reason character varying,
     CONSTRAINT calib_standards_pkey PRIMARY KEY (curve_id, method, well, dilution)
 );
+
+CREATE INDEX IF NOT EXISTS ix_calib_standards_cm ON madi_results.calib_standards USING btree (curve_id, method);
 
 -- 0.7.0 extension: modelled estimates for each calibrator, the same columns
 -- calib_samples holds for test samples, plus recovery_pct (standards know their
@@ -645,6 +655,8 @@ CREATE TABLE IF NOT EXISTS madi_results.calib_settings (
     CONSTRAINT calib_settings_param_data_type_check CHECK (((param_data_type)::text = ANY ((ARRAY['integer'::character varying, 'numeric'::character varying, 'boolean'::character varying, 'character'::character varying])::text[]))),
     CONSTRAINT calib_settings_system_wildcard_chk CHECK (((project_id <> '-1'::integer) OR (((study_accession)::text = '__none__'::text) AND ((experiment_accession)::text = '__none__'::text) AND ((feature)::text = '__none__'::text) AND ((antigen)::text = '__none__'::text))))
 );
+
+CREATE INDEX IF NOT EXISTS idx_calib_settings_scope ON madi_results.calib_settings USING btree (param_name, project_id, study_accession, experiment_accession, feature, antigen);
 
 CREATE TABLE IF NOT EXISTS madi_results.calib_settings_meta (
     param_name character varying(64) NOT NULL,

@@ -8,7 +8,7 @@ recomputing them, and supports replicate linearity, standard-source bridging,
 batch and multisite normalization, and long-term control and calibrator tracking
 within and across studies.
 
-**Ownership.** The schema is defined here (`R/calib_schema.sql`, mirrored by
+**Ownership.** The schema is defined here (`inst/sql/calib_schema.sql`, mirrored by
 `point_estimates_contract()`); curveRfreq and curveRbayes produce the estimates;
 curveRcore adds precision gates, censoring and standard recovery; the
 i-spi-compute worker writes the rows; I-SPI reads them. A test keeps the DDL and

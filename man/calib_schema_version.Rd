@@ -11,7 +11,7 @@ Character scalar, e.g. \code{"0.7.0"}.
 }
 \description{
 The version recorded in \code{madi_results.schema_version} (component
-\code{calib_schema}) when \code{R/calib_schema.sql} is applied. A database is compatible
+\code{calib_schema}) when \code{inst/sql/calib_schema.sql} is applied. A database is compatible
 with this package's contract when its latest \code{calib_schema} row is at least
 this version.
 }
