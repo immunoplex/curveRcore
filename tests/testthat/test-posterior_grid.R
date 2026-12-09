@@ -111,7 +111,7 @@ test_that("calib_samples DDL carries the posterior columns", {
   sql <- paste(readLines(p, warn = FALSE), collapse = "\n")
   for (cn in posterior_columns()$column)
     expect_true(grepl(paste0("ADD COLUMN IF NOT EXISTS ", cn, " "), sql, fixed = TRUE), info = cn)
-  expect_equal(calib_schema_version(), "0.8.0")
+  expect_equal(calib_schema_version(), "0.9.0")
 })
 
 test_that("a group whose samples cover the whole range gets a bounded prior, not a runaway one (post-1.3)", {

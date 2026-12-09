@@ -269,10 +269,34 @@ schema_migration_sql <- function(con, target_con, file = NULL,
              paste0("        RAISE EXCEPTION 'This script was generated for a database with structure fingerprint ",
                     fp_src, "; this database has %. Remove this check only after reading the script.', fp;"),
              "    END IF;", "END $pre$;")
+    ledger <- character(0)
+    tgt_has <- function(t) any(tgt$tables$schema == "madi_results" & tgt$tables$name == t)
+    if (n_ex > 0L) {
+      vr <- tryCatch(DBI::dbGetQuery(target_con, paste(
+        "SELECT version, description FROM madi_results.schema_version",
+        "WHERE component = 'calib_schema' ORDER BY applied_at DESC LIMIT 1")), error = function(e) NULL)
+      if (tgt_has("schema_version") && !is.null(vr) && nrow(vr))
+        ledger <- c(ledger, paste0(
+          'INSERT INTO "madi_results"."schema_version" (component, version, description) VALUES (',
+          .sq("calib_schema"), ", ", .sq(vr$version[1]), ", ", .sq(vr$description[1]),
+          ") ON CONFLICT (component, version) DO NOTHING;"))
+      if (tgt_has("schema_migrations")) {
+        sha <- if (length(snapshot_files) && requireNamespace("digest", quietly = TRUE))
+          paste(paste0(basename(snapshot_files), ":", vapply(snapshot_files, function(f)
+            digest::digest(f, algo = "sha256", file = TRUE), "")), collapse = ";") else NA_character_
+        ledger <- c(ledger, paste0(
+          'INSERT INTO "madi_results"."schema_migrations" (kind, schema_version, curvercore_version, ',
+          "snapshot_sha256, source_fingerprint, review_pending, note) VALUES ('generated', ",
+          .sq(if (!is.null(vr) && nrow(vr)) vr$version[1] else ver), ", ", .sq(pkg), ", ",
+          if (is.na(sha)) "NULL" else .sq(sha), ", ", .sq(fp_src), ", ",
+          sum(review_df$what != "extra"), ", ", .sq(paste0(n_ex, " executable statement(s)")), ");"))
+      }
+    }
     body <- c("BEGIN;", "SET LOCAL check_function_bodies = false;", "", pre, "",
               if (n_ex) c("-- ---- Executable changes ----", "", unlist(lapply(ex, function(x) c(x, "")))),
               if (length(rv)) c("-- ---- REVIEW blocks (commented out; never applied silently) ----", "",
                                 unlist(lapply(rv, function(x) c(x$text, "")))),
+              if (length(ledger)) c("-- ---- Ledger (this script, and the schema version in force) ----", "", ledger, ""),
               "COMMIT;")
     txt <- paste(c(hdr, "", body), collapse = "\n")
   }
