@@ -98,6 +98,19 @@ reference:
   - release_manifest
   - manifest_json
 
+- title: Calibration schema tools
+  desc: >
+    Read a database's structure, compare it with the snapshot (the drift test) and
+    write the migration script that brings it to the snapshot. These functions only
+    read; the script they write is run with psql.
+  contents:
+  - schema_scope
+  - schema_introspect
+  - schema_fingerprint
+  - schema_allowed_differences
+  - schema_drift
+  - schema_migration_sql
+
 - title: Eligibility & Selection
   desc: Model gating and best-model selection.
   contents:

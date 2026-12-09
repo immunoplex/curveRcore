@@ -1,0 +1,242 @@
+# =============================================================================
+# test-schema_tools.R -- the schema tools: introspection, the drift test and the
+# migration generator (design note, decisions 20, 36, 42, 45).
+#
+# Each test builds scratch databases from the snapshot (core_schema.sql then
+# calib_schema.sql) with psql, damages one a known way, and checks what the tools
+# report and what the generated script does. Skipped without PostgreSQL.
+# =============================================================================
+
+new_pair <- function(envir = parent.frame()) {
+  p <- pg_snapshot_db("src", envir = envir); t <- pg_snapshot_db("tgt", envir = envir)
+  list(p = p, t = t, pc = pg_con(p, envir = envir), tc = pg_con(t, envir = envir))
+}
+write_script <- function(pair, envir = parent.frame()) {
+  f <- withr::local_tempfile(fileext = ".sql", .local_envir = envir)
+  m <- schema_migration_sql(pair$pc, pair$tc, file = f, snapshot_files = pg_snapshot_files())
+  list(file = f, m = m)
+}
+
+test_that("a database built from the snapshot has no drift, and the load is repeatable", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  expect_equal(nrow(schema_drift(pr$pc, pr$tc)), 0L)
+  expect_identical(schema_fingerprint(pr$pc), schema_fingerprint(pr$tc))
+  # a second load changes nothing
+  pg_load(pr$p, pg_snapshot_files())
+  expect_equal(nrow(schema_drift(pr$pc, pr$tc)), 0L)
+  s <- schema_introspect(pr$pc)
+  expect_gt(nrow(s$tables), 30); expect_gt(nrow(s$sequences), 5)
+  expect_equal(nrow(s$triggers), 2L); expect_equal(nrow(s$functions), 6L)
+})
+
+test_that("the drift test reports each kind of difference (and so can fail)", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  r <- pg_psql(pr$p, sql = paste(
+    "ALTER TABLE madi_results.calib_fit ALTER COLUMN is_best DROP DEFAULT;",
+    "DROP INDEX madi_results.idx_calib_fit_best;",
+    "ALTER TABLE madi_results.calib_samples DROP CONSTRAINT calib_samples_pcov_gate_class_chk;",
+    "ALTER TABLE madi_results.calib_samples ALTER COLUMN agroup TYPE varchar(40);",
+    "DROP TRIGGER trg_curve_lookup_set_multiplate_group_id ON madi_results.curve_lookup;",
+    "DROP VIEW madi_results.calib_controls_qc;",
+    "ALTER TABLE madi_results.calib_loo DROP COLUMN elpd_loo;",
+    "CREATE TABLE madi_results.stray_table (x int);"))
+  expect_equal(r$status, 0L, info = r$out)
+  d <- schema_drift(pr$pc, pr$tc)
+  has <- function(kind, status, pat) any(d$kind == kind & d$status == status & grepl(pat, d$object, fixed = TRUE))
+  expect_true(has("table", "extra", "stray_table"))
+  expect_true(has("column", "missing", "calib_loo.elpd_loo"))
+  expect_true(has("column", "different", "calib_fit.is_best"))
+  expect_true(has("column", "different", "calib_samples.agroup"))
+  expect_true(has("constraint", "missing", "calib_samples_pcov_gate_class_chk"))
+  expect_true(has("index", "missing", "idx_calib_fit_best"))
+  expect_true(has("trigger", "missing", "trg_curve_lookup_set_multiplate_group_id"))
+  expect_true(has("view", "missing", "calib_controls_qc"))
+  expect_error(schema_drift(pr$pc, pr$tc, error = TRUE), "differs from the snapshot")
+  expect_true(schema_fingerprint(pr$pc) != schema_fingerprint(pr$tc))
+})
+
+test_that("a missing function is reported", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  r <- pg_psql(pr$p, sql = paste(
+    "DROP FUNCTION madi_results.resolve_settings_batch(bigint[]);"))
+  expect_equal(r$status, 0L, info = r$out)
+  d <- schema_drift(pr$pc, pr$tc)
+  expect_true(any(d$kind == "function" & d$status == "missing" & grepl("resolve_settings_batch", d$object, fixed = TRUE)))
+})
+
+test_that("the generated script brings the database to the snapshot and a second generation is empty", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  # remove one object of each executable kind
+  r <- pg_psql(pr$p, sql = paste(
+    "ALTER TABLE madi_results.calib_fit ALTER COLUMN is_best DROP DEFAULT;",
+    "DROP INDEX madi_results.idx_calib_fit_best;",
+    "ALTER TABLE madi_results.calib_samples DROP CONSTRAINT calib_samples_pcov_gate_class_chk;",
+    "DROP TRIGGER trg_curve_lookup_set_multiplate_group_id ON madi_results.curve_lookup;",
+    "DROP TRIGGER after_project_insert ON madi_lumi_users.projects;",
+    "ALTER TABLE madi_lumi_users.project_users DROP CONSTRAINT project_users_project_id_fkey;",
+    "ALTER TABLE madi_lumi_users.project_access_keys DROP CONSTRAINT project_access_keys_project_id_key;",
+    "ALTER TABLE madi_results.calib_loo DROP COLUMN elpd_loo;",
+    "DROP TABLE madi_results.calib_controls CASCADE;",
+    "DROP FUNCTION madi_results.resolve_settings_batch(bigint[]);",
+    "ALTER TABLE madi_results.calib_settings ALTER COLUMN calib_settings_id DROP DEFAULT;",
+    "DROP SEQUENCE madi_results.calib_settings_calib_settings_id_seq;"))
+  expect_equal(r$status, 0L, info = r$out)
+  sc <- write_script(pr)
+  expect_gt(attr(sc$m, "n_executable"), 8L)
+  expect_equal(attr(sc$m, "n_review"), 0L)
+  expect_match(as.character(sc$m), "BEGIN;", fixed = TRUE)
+  expect_match(as.character(sc$m), "Nothing in this script drops", fixed = TRUE)
+  a <- pg_psql(pr$p, file = sc$file)
+  expect_equal(a$status, 0L, info = a$out)
+  expect_equal(nrow(schema_drift(pr$pc, pr$tc)), 0L)
+  m2 <- schema_migration_sql(pr$pc, pr$tc)
+  expect_equal(attr(m2, "n_executable"), 0L); expect_equal(attr(m2, "n_review"), 0L)
+  expect_match(as.character(m2), "No changes", fixed = TRUE)
+})
+
+test_that("a sequence keeps its value, a restored trigger fires, a restored constraint rejects", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  ok <- pg_psql(pr$p, sql = "INSERT INTO madi_lumi_users.projects (project_name) VALUES ('a'), ('b'), ('c');")
+  expect_equal(ok$status, 0L, info = ok$out)
+  before <- DBI::dbGetQuery(pr$pc, "SELECT last_value FROM madi_lumi_users.projects_project_id_seq")[[1]]
+  pg_psql(pr$p, sql = paste(
+    "DROP TRIGGER after_project_insert ON madi_lumi_users.projects;",
+    "ALTER TABLE madi_lumi_users.project_users DROP CONSTRAINT project_users_project_id_fkey;"))
+  sc <- write_script(pr)
+  expect_equal(pg_psql(pr$p, file = sc$file)$status, 0L)
+  after <- DBI::dbGetQuery(pr$pc, "SELECT last_value FROM madi_lumi_users.projects_project_id_seq")[[1]]
+  expect_equal(as.numeric(after), as.numeric(before))   # never reset or lowered
+  # the trigger fires again: a new project gets an access key
+  expect_equal(pg_psql(pr$p, sql = "INSERT INTO madi_lumi_users.projects (project_name) VALUES ('d');")$status, 0L)
+  n <- DBI::dbGetQuery(pr$pc, "SELECT count(*) FROM madi_lumi_users.project_access_keys k JOIN madi_lumi_users.projects p USING (project_id) WHERE p.project_name = 'd'")[[1]]
+  expect_equal(as.numeric(n), 1)
+  # the foreign key is back: an orphan row is refused
+  bad <- pg_psql(pr$p, sql = "INSERT INTO madi_lumi_users.project_users (project_id, user_id) VALUES (99999, 'u');")
+  expect_true(bad$status != 0L); expect_match(bad$out, "foreign key|violates", ignore.case = TRUE)
+})
+
+test_that("a constraint that existing rows violate stops the whole script with a clear message", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  pg_psql(pr$p, sql = "INSERT INTO madi_lumi_users.projects (project_name) VALUES ('a');")
+  r <- pg_psql(pr$p, sql = paste(
+    "ALTER TABLE madi_lumi_users.project_users DROP CONSTRAINT project_users_project_id_fkey;",
+    "INSERT INTO madi_lumi_users.project_users (project_id, user_id) VALUES (99999, 'orphan');",
+    "ALTER TABLE madi_results.calib_fit ALTER COLUMN is_best DROP DEFAULT;"))
+  expect_equal(r$status, 0L, info = r$out)
+  sc <- write_script(pr)
+  a <- pg_psql(pr$p, file = sc$file)
+  expect_true(a$status != 0L)
+  expect_match(a$out, "have no matching row", fixed = TRUE)
+  # nothing was applied: the default is still missing
+  d <- schema_drift(pr$pc, pr$tc)
+  expect_true(any(d$kind == "column" & grepl("calib_fit.is_best", d$object, fixed = TRUE)))
+  # unique violation too
+  pr2 <- new_pair()
+  pg_psql(pr2$p, sql = paste(
+    "INSERT INTO madi_lumi_users.projects (project_name) VALUES ('a');",
+    "ALTER TABLE madi_lumi_users.project_access_keys DROP CONSTRAINT project_access_keys_project_id_key;",
+    "INSERT INTO madi_lumi_users.project_access_keys (project_id) SELECT project_id FROM madi_lumi_users.projects;"))
+  sc2 <- write_script(pr2)
+  a2 <- pg_psql(pr2$p, file = sc2$file)
+  expect_true(a2$status != 0L); expect_match(a2$out, "not unique", fixed = TRUE)
+})
+
+test_that("changes that need a decision are REVIEW blocks, commented out; extras are never dropped", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  r <- pg_psql(pr$p, sql = paste(
+    "ALTER TABLE madi_results.calib_samples ALTER COLUMN agroup TYPE varchar(40);",
+    "CREATE TABLE madi_results.stray_table (x int);",
+    "ALTER TABLE madi_results.calib_fit ADD COLUMN stray_col int;"))
+  expect_equal(r$status, 0L, info = r$out)
+  sc <- write_script(pr)
+  rv <- attr(sc$m, "review")
+  expect_true(any(rv$what == "column type" & grepl("calib_samples.agroup", rv$label, fixed = TRUE)))
+  expect_true(any(rv$what == "extra" & grepl("stray_table", rv$label, fixed = TRUE)))
+  expect_true(any(rv$what == "extra" & grepl("stray_col", rv$label, fixed = TRUE)))
+  txt <- strsplit(as.character(sc$m), "\n")[[1]]
+  alter_agroup <- grep("ALTER COLUMN \"agroup\" TYPE", txt, fixed = TRUE)
+  expect_length(alter_agroup, 1L); expect_true(startsWith(txt[alter_agroup], "-- "))   # commented out
+  expect_equal(attr(sc$m, "n_executable"), 0L)
+  a <- pg_psql(pr$p, file = sc$file)
+  expect_equal(a$status, 0L, info = a$out)
+  tables <- DBI::dbGetQuery(pr$pc, "SELECT count(*) FROM pg_tables WHERE tablename = 'stray_table'")[[1]]
+  expect_equal(as.numeric(tables), 1)                  # the extra table is still there
+  w <- DBI::dbGetQuery(pr$pc, "SELECT character_maximum_length FROM information_schema.columns WHERE table_name = 'calib_samples' AND column_name = 'agroup'")[[1]]
+  expect_equal(as.integer(w), 40L)
+})
+
+test_that("a script made for one database refuses to run on another", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  pg_psql(pr$p, sql = "ALTER TABLE madi_results.calib_fit ALTER COLUMN is_best DROP DEFAULT;")
+  sc <- write_script(pr)
+  other <- pg_snapshot_db("other")
+  pg_psql(other, sql = paste("ALTER TABLE madi_results.calib_fit ALTER COLUMN is_best DROP DEFAULT;",
+                             "DROP INDEX madi_results.idx_calib_fit_best;"))
+  a <- pg_psql(other, file = sc$file)
+  expect_true(a$status != 0L); expect_match(a$out, "structure fingerprint", fixed = TRUE)
+})
+
+test_that("a view whose logic changed is found, and restored by the script", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  # same columns, different rows: only the text of the definition differs
+  r <- pg_psql(pr$p, sql = paste(
+    "CREATE OR REPLACE VIEW madi_results.curve_lookup_unmasked AS",
+    "SELECT curve_id, multiplate_group_id, project_id, study_accession, experiment_accession, plateid,",
+    "plate, nominal_sample_dilution, feature, antigen, source, wavelength, created_at",
+    "FROM madi_results.curve_lookup WHERE project_id > 1;"))
+  skip_if(r$status != 0L, paste("could not alter the view in this scratch database:", r$out))
+  d <- schema_drift(pr$pc, pr$tc)
+  expect_true(any(d$kind == "view" & d$status == "different" & grepl("curve_lookup_unmasked", d$object, fixed = TRUE)))
+  sc <- write_script(pr)
+  expect_gt(attr(sc$m, "n_executable"), 0L)
+  expect_equal(pg_psql(pr$p, file = sc$file)$status, 0L)
+  expect_equal(nrow(schema_drift(pr$pc, pr$tc)), 0L)
+})
+
+test_that("the listed difference (project_id > 0 against >= 16) is allowed and named, not changed", {
+  skip_if_no_pg()
+  pr <- new_pair()
+  r <- pg_psql(pr$p, sql = paste(
+    "ALTER TABLE madi_results.curve_lookup DROP CONSTRAINT curve_lookup_real_project_chk;",
+    "ALTER TABLE madi_results.curve_lookup ADD CONSTRAINT curve_lookup_real_project_chk CHECK (project_id >= 16);"))
+  expect_equal(r$status, 0L, info = r$out)
+  d <- schema_drift(pr$pc, pr$tc)
+  expect_equal(nrow(d), 0L)
+  expect_equal(nrow(attr(d, "allowed")), 1L)
+  expect_equal(nrow(schema_drift(pr$pc, pr$tc, allowed = NULL)), 1L)   # without the list it is a difference
+  sc <- write_script(pr)
+  expect_match(as.character(sc$m), "Allowed (listed) differences", fixed = TRUE)
+  expect_equal(attr(sc$m, "n_executable"), 0L)
+})
+
+test_that("a database at the previous release (v0.14.2) reaches the snapshot through the generated script", {
+  skip_if_no_pg()
+  skip_if_not(nzchar(Sys.which("git")), "git not available")
+  root <- testthat::test_path("..", "..")
+  old <- tryCatch(suppressWarnings(system2("git", c("-C", root, "show", "v0.14.2:R/calib_schema.sql"),
+                                           stdout = TRUE, stderr = FALSE)),
+                  error = function(e) NULL)
+  skip_if(is.null(old) || length(old) < 50 || !is.null(attr(old, "status")), "tag v0.14.2 not available")
+  oldf <- withr::local_tempfile(fileext = ".sql"); writeLines(old, oldf)
+  tdb <- pg_snapshot_db("tgt"); p <- pg_new_db("prev")
+  pg_load(p, c(pg_snapshot_files()[1], oldf))      # core as now, calib as released in 0.14.2
+  tc <- pg_con(tdb); pc <- pg_con(p)
+  f <- withr::local_tempfile(fileext = ".sql")
+  m <- schema_migration_sql(pc, tc, file = f, snapshot_files = pg_snapshot_files())
+  expect_gt(attr(m, "n_executable"), 0L)
+  a <- pg_psql(p, file = f)
+  expect_equal(a$status, 0L, info = a$out)
+  d <- schema_drift(pc, tc)
+  # what is left is exactly what needs a decision: the column width
+  expect_true(all(d$kind == "column" & grepl("agroup", d$object, fixed = TRUE)))
+  expect_equal(attr(schema_migration_sql(pc, tc), "n_executable"), 0L)
+})
