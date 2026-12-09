@@ -73,5 +73,5 @@ m <- release_manifest("example", "1.0.0", cmdstan = FALSE)
 m$calib_schema
 #> [1] "0.9.1"
 cat(manifest_json(m))
-#> {"manifest_version":1,"created_at":"2026-12-09T05:11:42Z","component":"example","version":"1.0.0","commit":null,"r_version":"4.6.2","platform":"x86_64-pc-linux-gnu","packages":{"curveRcore":"0.15.1","curveRfreq":null,"curveRbayes":null,"curveRweights":null},"cmdstan":null,"calib_schema":"0.9.1","renv_lock_md5":null}
+#> {"manifest_version":1,"created_at":"2026-12-09T05:15:34Z","component":"example","version":"1.0.0","commit":null,"r_version":"4.6.2","platform":"x86_64-pc-linux-gnu","packages":{"curveRcore":"0.15.1","curveRfreq":null,"curveRbayes":null,"curveRweights":null},"cmdstan":null,"calib_schema":"0.9.1","renv_lock_md5":null}
 ```
