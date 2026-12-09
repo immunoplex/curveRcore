@@ -1,5 +1,26 @@
 # Changelog
 
+## curveRcore 0.15.2
+
+- **The structure fingerprint of a generated migration no longer depends
+  on the server version.** The precondition of a generated script
+  compares the database’s fingerprint with the one the script was made
+  for. The fingerprint used the text PostgreSQL writes for check
+  expressions and indexes, which differs between server versions (the
+  same two check constraints of the production database read differently
+  on PostgreSQL 14 and 16), so a script generated from a copy loaded on
+  one version would have **refused to run** on a database of another.
+  Constraints now enter the fingerprint by name, kind, columns and the
+  table and columns they point to; indexes by name, table, uniqueness
+  and columns; columns as before (name, type, nullability, default). On
+  the production structure the fingerprint is now identical on the
+  server (PostgreSQL 14.12) and on its copy loaded into PostgreSQL 16. A
+  change inside a check expression no longer changes the fingerprint;
+  [`schema_drift()`](https://immunoplex.github.io/curveRcore/reference/schema_drift.md)
+  finds it. No change to the schema (0.9.1) or to any model code.
+- Found when preparing the first real migration for the production
+  database.
+
 ## curveRcore 0.15.1
 
 - **Found by running the generator on the production structure (the

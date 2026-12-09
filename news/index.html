@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,9 +33,15 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.15.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.15.2" id="curvercore-0152">curveRcore 0.15.2<a class="anchor" aria-label="anchor" href="#curvercore-0152"></a></h2>
+<ul><li>
+<strong>The structure fingerprint of a generated migration no longer depends on the server version.</strong> The precondition of a generated script compares the database’s fingerprint with the one the script was made for. The fingerprint used the text PostgreSQL writes for check expressions and indexes, which differs between server versions (the same two check constraints of the production database read differently on PostgreSQL 14 and 16), so a script generated from a copy loaded on one version would have <strong>refused to run</strong> on a database of another. Constraints now enter the fingerprint by name, kind, columns and the table and columns they point to; indexes by name, table, uniqueness and columns; columns as before (name, type, nullability, default). On the production structure the fingerprint is now identical on the server (PostgreSQL 14.12) and on its copy loaded into PostgreSQL 16. A change inside a check expression no longer changes the fingerprint; <code><a href="../reference/schema_drift.html">schema_drift()</a></code> finds it. No change to the schema (0.9.1) or to any model code.</li>
+<li>Found when preparing the first real migration for the production database.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.15.1" id="curvercore-0151">curveRcore 0.15.1<a class="anchor" aria-label="anchor" href="#curvercore-0151"></a></h2>
 <ul><li>
