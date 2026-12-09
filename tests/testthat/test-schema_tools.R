@@ -7,16 +7,6 @@
 # report and what the generated script does. Skipped without PostgreSQL.
 # =============================================================================
 
-new_pair <- function(envir = parent.frame()) {
-  p <- pg_snapshot_db("src", envir = envir); t <- pg_snapshot_db("tgt", envir = envir)
-  list(p = p, t = t, pc = pg_con(p, envir = envir), tc = pg_con(t, envir = envir))
-}
-write_script <- function(pair, envir = parent.frame()) {
-  f <- withr::local_tempfile(fileext = ".sql", .local_envir = envir)
-  m <- schema_migration_sql(pair$pc, pair$tc, file = f, snapshot_files = pg_snapshot_files())
-  list(file = f, m = m)
-}
-
 test_that("a database built from the snapshot has no drift, and the load is repeatable", {
   skip_if_no_pg()
   pr <- new_pair()

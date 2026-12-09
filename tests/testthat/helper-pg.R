@@ -75,3 +75,14 @@ pg_con <- function(db, envir = parent.frame()) {
   withr::defer(try(DBI::dbDisconnect(con), silent = TRUE), envir = envir)
   con
 }
+
+# A pair of scratch databases loaded from the snapshot: `p` (to be damaged) and `t` (the target).
+new_pair <- function(envir = parent.frame()) {
+  p <- pg_snapshot_db("src", envir = envir); t <- pg_snapshot_db("tgt", envir = envir)
+  list(p = p, t = t, pc = pg_con(p, envir = envir), tc = pg_con(t, envir = envir))
+}
+write_script <- function(pair, envir = parent.frame()) {
+  f <- withr::local_tempfile(fileext = ".sql", .local_envir = envir)
+  m <- schema_migration_sql(pair$pc, pair$tc, file = f, snapshot_files = pg_snapshot_files())
+  list(file = f, m = m)
+}

@@ -98,6 +98,19 @@ reference:
   - release_manifest
   - manifest_json
 
+- title: Data contract
+  desc: >
+    The registry of the tables the data contract describes (a growing subset of the
+    schema), the text of the schema snapshot, a check of a database against what a
+    program uses, and a check of rows before they are written to the diagnostics tables.
+  contents:
+  - calib_contract
+  - calib_contract_tables
+  - calib_schema_sql
+  - check_schema
+  - schema_status
+  - validate_diag_table
+
 - title: Calibration schema tools
   desc: >
     Read a database's structure, compare it with the snapshot (the drift test) and
