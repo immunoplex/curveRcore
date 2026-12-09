@@ -31,7 +31,7 @@ test_that("weights_contract can be restricted to a model", {
 # ---- DDL <-> contract sync ---------------------------------------------------
 
 ddl_path <- function() {
-  p <- testthat::test_path("..", "..", "inst", "sql", "calib_schema.sql")
+  p <- calib_schema_path()
   if (file.exists(p)) p else NA_character_
 }
 
