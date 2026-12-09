@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,9 +33,29 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.14.2/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.15.0" id="curvercore-0150">curveRcore 0.15.0<a class="anchor" aria-label="anchor" href="#curvercore-0150"></a></h2>
+<ul><li>
+<strong>BREAKING for anything that reads the SQL file: the schema is now a tested snapshot in <code>inst/sql/</code>, in two files, and <code>R/calib_schema.sql</code> is gone.</strong> <code>core_schema.sql</code> (projects, the raw assay tables, the curve registry, the settings functions, the <code>*_for_fit</code> views, their triggers and sequences) loads first; <code>calib_schema.sql</code> (the <code>calib_*</code> tables) loads second. Both are required. A new database loads them with <code>psql</code>; the release carries both files and <code>SHA256SUMS</code>. The snapshot is the single source of the schema: a change is made by editing it, testing it and releasing. <code><a href="../reference/calib_schema_version.html">calib_schema_version()</a></code> is now <code>"0.9.0"</code>.</li>
+<li>
+<strong>Existing databases reach the snapshot through a generated migration.</strong> <code>schema_migration_sql(con, target_con, file)</code> compares a database with a scratch database loaded from the snapshot (on the same server) and writes one script for a person to read and run with <code>psql</code>. It executes nothing. Everything additive is in the script, in one transaction: tables, columns, sequences, defaults, constraints (each preceded by a check that the existing rows satisfy it), indexes, views, functions and triggers. A type change, a new <code>NOT NULL</code>, a changed constraint, index or sequence, an identity column added to a table that has rows, and a view whose columns changed are commented REVIEW blocks. Objects in the database that are not in the snapshot are reported and never dropped. Nothing in a script drops an object or deletes data. A precondition checks that the database has the structure fingerprint the script was made for. <code>inst/scripts/build_scratch_schema.sh</code> and <code>inst/scripts/generate_migration.sh</code> wrap the steps.</li>
+<li>
+<strong>A drift test.</strong> <code>schema_drift(con, target_con)</code> reports every difference between a database and the snapshot: missing, extra or different tables, columns, sequences, constraints, indexes, views, functions and triggers. Views are compared on a canonical text, because PostgreSQL does not write a view’s text back the same way after recreating it. One difference is listed and not counted: <code>curve_lookup_real_project_chk</code> is <code>project_id &gt; 0</code> in the snapshot and <code>project_id &gt;= 16</code> in production (<code><a href="../reference/schema_allowed_differences.html">schema_allowed_differences()</a></code>).</li>
+<li>
+<strong>Ten new tables (schema 0.9.0).</strong> Eight store the fit diagnostics and pattern results the worker will write: <code>calib_diag_run</code>, <code>calib_diag_unit</code>, <code>calib_diag_unit_curve</code>, <code>calib_diag_pattern</code>, <code>calib_diag_finding</code> (results, under one run id per evaluation of an experiment) and <code>calib_diag_rules</code>, <code>calib_diag_card</code>, <code>calib_diag_topic</code> (the card library, per rule version). <code>schema_migrations</code> is the ledger: one row per snapshot load or applied generated script. <code>calib_schema_help</code> holds the notes on tables and columns. See <code>calib_diag_SPEC.md</code>. The card’s end is stored in <code>card_end</code>.</li>
+<li>
+<strong>The data contract is a registry.</strong> <code><a href="../reference/calib_contract.html">calib_contract()</a></code> and <code><a href="../reference/calib_contract_tables.html">calib_contract_tables()</a></code> describe 15 tables (the weights and point-estimate tables, the ten new tables) column by column. <code><a href="../reference/validate_diag_table.html">validate_diag_table()</a></code> checks rows before they are written to the diagnostics tables. <code>check_schema(con, uses)</code> checks a database against what a program declares it uses and against the contract; <code>schema_status(con)</code> reports the recorded version, the ledger and the structure fingerprint; <code><a href="../reference/calib_schema_sql.html">calib_schema_sql()</a></code> returns the snapshot text. <code><a href="../reference/weights_contract.html">weights_contract()</a></code> and <code><a href="../reference/point_estimates_contract.html">point_estimates_contract()</a></code> are unchanged.</li>
+<li>
+<strong>The snapshot was brought up to the live database.</strong> <code>calib_samples.agroup</code> is <code>varchar(128)</code>; <code>calib_samples_pcov_gate_class_chk</code> and five indexes were missing (<code>idx_calib_samples_patient</code>, <code>idx_calib_samples_agroup</code>, <code>idx_calib_fit_best</code>, <code>idx_calib_settings_scope</code>, <code>ix_calib_standards_cm</code>); the core file adds six indexes of <code>curve_lookup</code>, <code>annotation_level</code>, <code>xmap_header</code> and <code>xmap_sample</code>.</li>
+<li>
+<strong>The migrations of earlier releases moved here from i-spi-compute</strong> as an ordinary commit, with no change to history, into <code>inst/sql/history/</code> (002 to 017 and the legacy keying script), with <code>MANIFEST.csv</code> recording the SHA-256, size and source commit of each file. They are history and templates for data backfills, not a way to build a database. <code>inst/sql/data/</code> holds reviewed data scripts; <code>calib_settings_seed_new_params.sql</code> moved there from <code>R/</code>.</li>
+<li>
+<strong>Tests.</strong> The schema tests build scratch databases with <code>psql</code> and need a PostgreSQL server (<code>PGHOST</code>, <code>PGUSER</code>; <code>PSQL</code> names the client); they are skipped without one. CI now runs them against a PostgreSQL 16 service container and builds the release assets (<code>inst/scripts/make_release_assets.sh</code>: the two snapshot files, <code>history.tar.gz</code> and <code>SHA256SUMS</code>, reproducible).</li>
+<li>Retired in the snapshot, not dropped anywhere: the <code>bayes_*</code>, <code>freq_*</code> and <code>best_*</code> tables and sequences, <code>xmap_study_config</code>, <code>xmap_dilution_analysis</code>, <code>antigen_feature_settings</code> and the other unreferenced objects of the production database. Existing databases keep them until their owner drops them.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.14.2" id="curvercore-0142">curveRcore 0.14.2<a class="anchor" aria-label="anchor" href="#curvercore-0142"></a></h2>
 <ul><li>

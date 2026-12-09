@@ -7,6 +7,7 @@
 <url><loc>https://immunoplex.github.io/curveRcore/articles/index.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/articles/model-forms.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/authors.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/calib_diag_SPEC.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/calib_points_SPEC.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/calib_schema_expansion_SPEC.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/calib_weights_SPEC.html</loc></url>
@@ -30,8 +31,12 @@
 <url><loc>https://immunoplex.github.io/curveRcore/reference/available_models.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/bead_assay_example.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/build_nls_formulas.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/calib_contract.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/calib_contract_tables.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/calib_schema_sql.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/calib_schema_version.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/check_noise_model.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/check_schema.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/classify_censoring.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/classify_censoring_multiplate.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/classify_pcov_gate.html</loc></url>
@@ -126,6 +131,13 @@
 <url><loc>https://immunoplex.github.io/curveRcore/reference/resolve_low_end_handling.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/resolve_response_col.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/safe_unique.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/schema_allowed_differences.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/schema_drift.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/schema_fingerprint.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/schema_introspect.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/schema_migration_sql.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/schema_scope.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/schema_status.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/select_best_eligible.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/standard_recovery.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/summarize_conc_draws.html</loc></url>
@@ -136,6 +148,7 @@
 <url><loc>https://immunoplex.github.io/curveRcore/reference/tidy_samples.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/transform_sample_response.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/untransform_response.html</loc></url>
+<url><loc>https://immunoplex.github.io/curveRcore/reference/validate_diag_table.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/validate_fixed_lower_asymptote.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/validate_point_estimates.html</loc></url>
 <url><loc>https://immunoplex.github.io/curveRcore/reference/validate_weights_table.html</loc></url>

@@ -1,5 +1,13 @@
 # calib_controls / calib_standards / control_reference: estimates and expected values for controls and calibrators (0.7.0)
 
+> **Since curveRcore 0.15.0** the schema is a tested snapshot in two
+> files, `inst/sql/core_schema.sql` then `inst/sql/calib_schema.sql`,
+> and existing databases reach it through a generated migration
+> ([`schema_migration_sql()`](https://immunoplex.github.io/curveRcore/reference/schema_migration_sql.md));
+> the numbered i-spi-compute migrations are history in
+> `inst/sql/history/`. This document records the design of the release
+> named in its title.
+
 **Goal.** Store, for every control well and every calibrator
 (standard-curve point), the same modelled estimates `calib_samples`
 holds for test samples: back-calculated concentration, precision (pcov),
@@ -9,7 +17,7 @@ and supports replicate linearity, standard-source bridging, batch and
 multisite normalization, and long-term control and calibrator tracking
 within and across studies.
 
-**Ownership.** The schema is defined here (`R/calib_schema.sql`,
+**Ownership.** The schema is defined here (`inst/sql/calib_schema.sql`,
 mirrored by
 [`point_estimates_contract()`](https://immunoplex.github.io/curveRcore/reference/point_estimates_contract.md));
 curveRfreq and curveRbayes produce the estimates; curveRcore adds
@@ -118,9 +126,11 @@ as before.
     [`release_manifest()`](https://immunoplex.github.io/curveRcore/reference/release_manifest.md)).
 2.  curveRfreq / curveRbayes 0.6.0: `controls =` argument and an
     `estimate_standards` option (defaults leave output unchanged).
-3.  i-spi-compute migration 011 (same statements as the 0.7.0 DDL
-    additions, plus the `control_for_fit` view) and worker 1.1.0.
-    Applied before the new worker starts; additive only, no downtime.
+3.  i-spi-compute migration 011, now
+    `inst/sql/history/011_point_estimates_reference_manifest.sql` (same
+    statements as the 0.7.0 DDL additions, plus the `control_for_fit`
+    view) and worker 1.1.0. Applied before the new worker starts;
+    additive only, no downtime.
 4.  One-off backfill (below) of every curve fitted before 0.7.0.
 5.  I-SPI 1.1.0: clone/delete include `calib_controls` (and the
     `control_reference` rows of a cloned study); Replicate Linearity and

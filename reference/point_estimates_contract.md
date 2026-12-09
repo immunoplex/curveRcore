@@ -4,8 +4,9 @@ Describes `madi_results.calib_controls` (one row per control well, curve
 and method; new in 0.7.0) and `madi_results.calib_standards` (one row
 per standard point, curve and method; estimate columns added in 0.7.0):
 column names, types, keys, the version that added each column, and a
-short plain-language description. `R/calib_schema.sql` holds the DDL; a
-package test keeps the two in sync. Design: `calib_points_SPEC.md`.
+short plain-language description. `inst/sql/calib_schema.sql` holds the
+DDL; a package test keeps the two in sync. Design:
+`calib_points_SPEC.md`.
 
 ## Usage
 

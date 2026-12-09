@@ -121,6 +121,47 @@ Schema version and the composite manifest of versions behind a result.
 - [`manifest_json()`](https://immunoplex.github.io/curveRcore/reference/manifest_json.md)
   : Serialise a release manifest to JSON
 
+## Data contract
+
+The registry of the tables the data contract describes (a growing subset
+of the schema), the text of the schema snapshot, a check of a database
+against what a program uses, and a check of rows before they are written
+to the diagnostics tables.
+
+- [`calib_contract()`](https://immunoplex.github.io/curveRcore/reference/calib_contract.md)
+  : The data contract: the tables and columns the schema promises
+- [`calib_contract_tables()`](https://immunoplex.github.io/curveRcore/reference/calib_contract_tables.md)
+  : The tables of the data contract
+- [`calib_schema_sql()`](https://immunoplex.github.io/curveRcore/reference/calib_schema_sql.md)
+  : The text of the installed schema snapshot
+- [`check_schema()`](https://immunoplex.github.io/curveRcore/reference/check_schema.md)
+  : Check a database against the contract and against what a program
+  uses
+- [`schema_status()`](https://immunoplex.github.io/curveRcore/reference/schema_status.md)
+  : Report the schema state of a database
+- [`validate_diag_table()`](https://immunoplex.github.io/curveRcore/reference/validate_diag_table.md)
+  : Check rows of a diagnostics table before writing them
+
+## Calibration schema tools
+
+Read a database’s structure, compare it with the snapshot (the drift
+test) and write the migration script that brings it to the snapshot.
+These functions only read; the script they write is run with psql.
+
+- [`schema_scope()`](https://immunoplex.github.io/curveRcore/reference/schema_scope.md)
+  : The schemas the schema tools manage
+- [`schema_introspect()`](https://immunoplex.github.io/curveRcore/reference/schema_introspect.md)
+  : Read the structure of a database
+- [`schema_fingerprint()`](https://immunoplex.github.io/curveRcore/reference/schema_fingerprint.md)
+  : The structure fingerprint of a database
+- [`schema_allowed_differences()`](https://immunoplex.github.io/curveRcore/reference/schema_allowed_differences.md)
+  : Differences that are known, deliberate and listed, never silently
+  ignored
+- [`schema_drift()`](https://immunoplex.github.io/curveRcore/reference/schema_drift.md)
+  : Compare a database with the snapshot (the drift test)
+- [`schema_migration_sql()`](https://immunoplex.github.io/curveRcore/reference/schema_migration_sql.md)
+  : Write a migration script that brings a database to the snapshot
+
 ## Eligibility & Selection
 
 Model gating and best-model selection.

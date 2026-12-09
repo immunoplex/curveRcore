@@ -1,5 +1,97 @@
 # Changelog
 
+## curveRcore 0.15.0
+
+- **BREAKING for anything that reads the SQL file: the schema is now a
+  tested snapshot in `inst/sql/`, in two files, and `R/calib_schema.sql`
+  is gone.** `core_schema.sql` (projects, the raw assay tables, the
+  curve registry, the settings functions, the `*_for_fit` views, their
+  triggers and sequences) loads first; `calib_schema.sql` (the `calib_*`
+  tables) loads second. Both are required. A new database loads them
+  with `psql`; the release carries both files and `SHA256SUMS`. The
+  snapshot is the single source of the schema: a change is made by
+  editing it, testing it and releasing.
+  [`calib_schema_version()`](https://immunoplex.github.io/curveRcore/reference/calib_schema_version.md)
+  is now `"0.9.0"`.
+- **Existing databases reach the snapshot through a generated
+  migration.** `schema_migration_sql(con, target_con, file)` compares a
+  database with a scratch database loaded from the snapshot (on the same
+  server) and writes one script for a person to read and run with
+  `psql`. It executes nothing. Everything additive is in the script, in
+  one transaction: tables, columns, sequences, defaults, constraints
+  (each preceded by a check that the existing rows satisfy it), indexes,
+  views, functions and triggers. A type change, a new `NOT NULL`, a
+  changed constraint, index or sequence, an identity column added to a
+  table that has rows, and a view whose columns changed are commented
+  REVIEW blocks. Objects in the database that are not in the snapshot
+  are reported and never dropped. Nothing in a script drops an object or
+  deletes data. A precondition checks that the database has the
+  structure fingerprint the script was made for.
+  `inst/scripts/build_scratch_schema.sh` and
+  `inst/scripts/generate_migration.sh` wrap the steps.
+- **A drift test.** `schema_drift(con, target_con)` reports every
+  difference between a database and the snapshot: missing, extra or
+  different tables, columns, sequences, constraints, indexes, views,
+  functions and triggers. Views are compared on a canonical text,
+  because PostgreSQL does not write a view’s text back the same way
+  after recreating it. One difference is listed and not counted:
+  `curve_lookup_real_project_chk` is `project_id > 0` in the snapshot
+  and `project_id >= 16` in production
+  ([`schema_allowed_differences()`](https://immunoplex.github.io/curveRcore/reference/schema_allowed_differences.md)).
+- **Ten new tables (schema 0.9.0).** Eight store the fit diagnostics and
+  pattern results the worker will write: `calib_diag_run`,
+  `calib_diag_unit`, `calib_diag_unit_curve`, `calib_diag_pattern`,
+  `calib_diag_finding` (results, under one run id per evaluation of an
+  experiment) and `calib_diag_rules`, `calib_diag_card`,
+  `calib_diag_topic` (the card library, per rule version).
+  `schema_migrations` is the ledger: one row per snapshot load or
+  applied generated script. `calib_schema_help` holds the notes on
+  tables and columns. See `calib_diag_SPEC.md`. The card’s end is stored
+  in `card_end`.
+- **The data contract is a registry.**
+  [`calib_contract()`](https://immunoplex.github.io/curveRcore/reference/calib_contract.md)
+  and
+  [`calib_contract_tables()`](https://immunoplex.github.io/curveRcore/reference/calib_contract_tables.md)
+  describe 15 tables (the weights and point-estimate tables, the ten new
+  tables) column by column.
+  [`validate_diag_table()`](https://immunoplex.github.io/curveRcore/reference/validate_diag_table.md)
+  checks rows before they are written to the diagnostics tables.
+  `check_schema(con, uses)` checks a database against what a program
+  declares it uses and against the contract; `schema_status(con)`
+  reports the recorded version, the ledger and the structure
+  fingerprint;
+  [`calib_schema_sql()`](https://immunoplex.github.io/curveRcore/reference/calib_schema_sql.md)
+  returns the snapshot text.
+  [`weights_contract()`](https://immunoplex.github.io/curveRcore/reference/weights_contract.md)
+  and
+  [`point_estimates_contract()`](https://immunoplex.github.io/curveRcore/reference/point_estimates_contract.md)
+  are unchanged.
+- **The snapshot was brought up to the live database.**
+  `calib_samples.agroup` is `varchar(128)`;
+  `calib_samples_pcov_gate_class_chk` and five indexes were missing
+  (`idx_calib_samples_patient`, `idx_calib_samples_agroup`,
+  `idx_calib_fit_best`, `idx_calib_settings_scope`,
+  `ix_calib_standards_cm`); the core file adds six indexes of
+  `curve_lookup`, `annotation_level`, `xmap_header` and `xmap_sample`.
+- **The migrations of earlier releases moved here from i-spi-compute**
+  as an ordinary commit, with no change to history, into
+  `inst/sql/history/` (002 to 017 and the legacy keying script), with
+  `MANIFEST.csv` recording the SHA-256, size and source commit of each
+  file. They are history and templates for data backfills, not a way to
+  build a database. `inst/sql/data/` holds reviewed data scripts;
+  `calib_settings_seed_new_params.sql` moved there from `R/`.
+- **Tests.** The schema tests build scratch databases with `psql` and
+  need a PostgreSQL server (`PGHOST`, `PGUSER`; `PSQL` names the
+  client); they are skipped without one. CI now runs them against a
+  PostgreSQL 16 service container and builds the release assets
+  (`inst/scripts/make_release_assets.sh`: the two snapshot files,
+  `history.tar.gz` and `SHA256SUMS`, reproducible).
+- Retired in the snapshot, not dropped anywhere: the `bayes_*`, `freq_*`
+  and `best_*` tables and sequences, `xmap_study_config`,
+  `xmap_dilution_analysis`, `antigen_feature_settings` and the other
+  unreferenced objects of the production database. Existing databases
+  keep them until their owner drops them.
+
 ## curveRcore 0.14.2
 
 - **The group noise-factor cap is raised from 4 to 7.** New exported

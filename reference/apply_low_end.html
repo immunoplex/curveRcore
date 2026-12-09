@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Detect (and Optionally Mask) Low-End Wells in One Step</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.14.2/R/low_end.R" class="external-link"><code>R/low_end.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/R/low_end.R" class="external-link"><code>R/low_end.R</code></a></small>
       <div class="d-none name"><code>apply_low_end.Rd</code></div>
     </div>
 
@@ -90,9 +90,18 @@ also masks them.</p></dd>
 <dd><p>Guard, as in <code><a href="hook_mask.html">hook_mask()</a></code>.</p></dd>
 
 
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Passed on to <code><a href="detect_low_end.html">detect_low_end()</a></code>.</p></dd>
+
+
 <dt id="arg-curve-col-dilution-col-include-col">curve_col, dilution_col, include_col<a class="anchor" aria-label="anchor" href="#arg-curve-col-dilution-col-include-col"></a></dt>
 <dd><p>Column names. Larger dilution =
 more dilute.</p></dd>
+
+
+<dt id="arg-reason-col">reason_col<a class="anchor" aria-label="anchor" href="#arg-reason-col"></a></dt>
+<dd><p>Name of the column that records why a well is excluded
+(default <code>"exclusion_reason"</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">

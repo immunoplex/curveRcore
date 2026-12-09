@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,13 +33,16 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>calib_weights / calib_weights_fit: integrated precision-weight storage (0.6.0)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.14.2/calib_weights_SPEC.md" class="external-link"><code>calib_weights_SPEC.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/calib_weights_SPEC.md" class="external-link"><code>calib_weights_SPEC.md</code></a></small>
     </div>
 
 <div id="calib_weights--calib_weights_fit-integrated-precision-weight-storage-060" class="section level1">
 
+<blockquote>
+<p><strong>Since curveRcore 0.15.0</strong> the schema is a tested snapshot in two files, <code>inst/sql/core_schema.sql</code> then <code>inst/sql/calib_schema.sql</code>, and existing databases reach it through a generated migration (<code><a href="reference/schema_migration_sql.html">schema_migration_sql()</a></code>); the numbered i-spi-compute migrations are history in <code>inst/sql/history/</code>. This document records the design of the release named in its title.</p>
+</blockquote>
 <p><strong>Goal.</strong> Store precision weights from more than one weighting model in the existing two tables, so users download one bundle with one set of weights, and add the fields the additive measurement-error model needs. Nothing about the sample hierarchy changes.</p>
-<p><strong>Ownership.</strong> The schema is defined here (<code>R/calib_schema.sql</code>, mirrored by <code><a href="reference/weights_contract.html">weights_contract()</a></code>); curveRweights produces the values; the i-spi-compute worker writes them; I-SPI reads them. A test keeps the DDL and <code><a href="reference/weights_contract.html">weights_contract()</a></code> in sync.</p>
+<p><strong>Ownership.</strong> The schema is defined here (<code>inst/sql/calib_schema.sql</code>, mirrored by <code><a href="reference/weights_contract.html">weights_contract()</a></code>); curveRweights produces the values; the i-spi-compute worker writes them; I-SPI reads them. A test keeps the DDL and <code><a href="reference/weights_contract.html">weights_contract()</a></code> in sync.</p>
 <div class="section level2">
 <h2 id="decisions">Decisions<a class="anchor" aria-label="anchor" href="#decisions"></a></h2>
 <ol style="list-style-type: decimal"><li>
@@ -68,7 +71,7 @@
 </ul></div>
 <div class="section level2">
 <h2 id="applying">Applying<a class="anchor" aria-label="anchor" href="#applying"></a></h2>
-<p><code>R/calib_schema.sql</code> is idempotent. On the live DB the CREATEs skip and the <code>ALTER TABLE ... ADD COLUMN IF NOT EXISTS</code> blocks add the columns; on a fresh DB the result has the identical column order (verified on a scratch PostgreSQL 16: upgraded vs fresh layouts identical; second apply a no-op). i-spi-compute migration 010 is the same two ALTER statements.</p>
+<p>This is how the 0.6.0 release was applied; from 0.15.0 see the note at the top. <code>inst/sql/calib_schema.sql</code> is idempotent: on an existing database the <code>CREATE</code>s skip and the <code>ALTER TABLE ... ADD COLUMN IF NOT EXISTS</code> blocks add the columns; on a new database the result has the identical column order (checked on a scratch PostgreSQL 16: upgraded and new layouts identical, a second load a no-op). i-spi-compute migration 010, now <code>inst/sql/history/010_calib_weights_model.sql</code>, is the same two <code>ALTER</code> statements. An existing database now reaches the snapshot through the script <code><a href="reference/schema_migration_sql.html">schema_migration_sql()</a></code> writes, not by loading the file.</p>
 </div>
 </div>
 

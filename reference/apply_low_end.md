@@ -52,9 +52,19 @@ apply_low_end(
   Guard, as in
   [`hook_mask()`](https://immunoplex.github.io/curveRcore/reference/hook_mask.md).
 
+- ...:
+
+  Passed on to
+  [`detect_low_end()`](https://immunoplex.github.io/curveRcore/reference/detect_low_end.md).
+
 - curve_col, dilution_col, include_col:
 
   Column names. Larger dilution = more dilute.
+
+- reason_col:
+
+  Name of the column that records why a well is excluded (default
+  `"exclusion_reason"`).
 
 ## Value
 

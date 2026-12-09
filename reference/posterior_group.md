@@ -69,6 +69,11 @@ posterior_group(
 
   Fit the noise factor.
 
+- noise_max:
+
+  Upper bound of the group noise factor (default
+  [POSTERIOR_NOISE_MAX](https://immunoplex.github.io/curveRcore/reference/POSTERIOR_NOISE_MAX.md)).
+
 - seed:
 
   Integer seed for the draw selection.

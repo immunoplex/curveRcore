@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -378,6 +378,108 @@
 
         </dt>
         <dd>Serialise a release manifest to JSON</dd>
+      </dl></div><div class="section level2">
+      <h2 id="data-contract">Data contract<a class="anchor" aria-label="anchor" href="#data-contract"></a></h2>
+
+      <div class="section-desc"><p>The registry of the tables the data contract describes (a growing subset of the schema), the text of the schema snapshot, a check of a database against what a program uses, and a check of rows before they are written to the diagnostics tables.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="calib_contract.html">calib_contract()</a></code>
+
+        </dt>
+        <dd>The data contract: the tables and columns the schema promises</dd>
+
+        <dt>
+
+          <code><a href="calib_contract_tables.html">calib_contract_tables()</a></code>
+
+        </dt>
+        <dd>The tables of the data contract</dd>
+
+        <dt>
+
+          <code><a href="calib_schema_sql.html">calib_schema_sql()</a></code>
+
+        </dt>
+        <dd>The text of the installed schema snapshot</dd>
+
+        <dt>
+
+          <code><a href="check_schema.html">check_schema()</a></code>
+
+        </dt>
+        <dd>Check a database against the contract and against what a program uses</dd>
+
+        <dt>
+
+          <code><a href="schema_status.html">schema_status()</a></code>
+
+        </dt>
+        <dd>Report the schema state of a database</dd>
+
+        <dt>
+
+          <code><a href="validate_diag_table.html">validate_diag_table()</a></code>
+
+        </dt>
+        <dd>Check rows of a diagnostics table before writing them</dd>
+      </dl></div><div class="section level2">
+      <h2 id="calibration-schema-tools">Calibration schema tools<a class="anchor" aria-label="anchor" href="#calibration-schema-tools"></a></h2>
+
+      <div class="section-desc"><p>Read a database’s structure, compare it with the snapshot (the drift test) and write the migration script that brings it to the snapshot. These functions only read; the script they write is run with psql.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="schema_scope.html">schema_scope()</a></code>
+
+        </dt>
+        <dd>The schemas the schema tools manage</dd>
+
+        <dt>
+
+          <code><a href="schema_introspect.html">schema_introspect()</a></code>
+
+        </dt>
+        <dd>Read the structure of a database</dd>
+
+        <dt>
+
+          <code><a href="schema_fingerprint.html">schema_fingerprint()</a></code>
+
+        </dt>
+        <dd>The structure fingerprint of a database</dd>
+
+        <dt>
+
+          <code><a href="schema_allowed_differences.html">schema_allowed_differences()</a></code>
+
+        </dt>
+        <dd>Differences that are known, deliberate and listed, never silently ignored</dd>
+
+        <dt>
+
+          <code><a href="schema_drift.html">schema_drift()</a></code>
+
+        </dt>
+        <dd>Compare a database with the snapshot (the drift test)</dd>
+
+        <dt>
+
+          <code><a href="schema_migration_sql.html">schema_migration_sql()</a></code>
+
+        </dt>
+        <dd>Write a migration script that brings a database to the snapshot</dd>
       </dl></div><div class="section level2">
       <h2 id="eligibility-selection">Eligibility &amp; Selection<a class="anchor" aria-label="anchor" href="#eligibility-selection"></a></h2>
 

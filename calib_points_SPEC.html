@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.14.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,13 +33,16 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>calib_controls / calib_standards / control_reference: estimates and expected values for controls and calibrators (0.7.0)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.14.2/calib_points_SPEC.md" class="external-link"><code>calib_points_SPEC.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/calib_points_SPEC.md" class="external-link"><code>calib_points_SPEC.md</code></a></small>
     </div>
 
 <div id="calib_controls--calib_standards--control_reference-estimates-and-expected-values-for-controls-and-calibrators-070" class="section level1">
 
+<blockquote>
+<p><strong>Since curveRcore 0.15.0</strong> the schema is a tested snapshot in two files, <code>inst/sql/core_schema.sql</code> then <code>inst/sql/calib_schema.sql</code>, and existing databases reach it through a generated migration (<code><a href="reference/schema_migration_sql.html">schema_migration_sql()</a></code>); the numbered i-spi-compute migrations are history in <code>inst/sql/history/</code>. This document records the design of the release named in its title.</p>
+</blockquote>
 <p><strong>Goal.</strong> Store, for every control well and every calibrator (standard-curve point), the same modelled estimates <code>calib_samples</code> holds for test samples: back-calculated concentration, precision (pcov), precision gate, censoring, and posterior or predictive quantiles. This lets I-SPI and exports read them directly instead of recomputing them, and supports replicate linearity, standard-source bridging, batch and multisite normalization, and long-term control and calibrator tracking within and across studies.</p>
-<p><strong>Ownership.</strong> The schema is defined here (<code>R/calib_schema.sql</code>, mirrored by <code><a href="reference/point_estimates_contract.html">point_estimates_contract()</a></code>); curveRfreq and curveRbayes produce the estimates; curveRcore adds precision gates, censoring and standard recovery; the i-spi-compute worker writes the rows; I-SPI reads them. A test keeps the DDL and the contract in sync.</p>
+<p><strong>Ownership.</strong> The schema is defined here (<code>inst/sql/calib_schema.sql</code>, mirrored by <code><a href="reference/point_estimates_contract.html">point_estimates_contract()</a></code>); curveRfreq and curveRbayes produce the estimates; curveRcore adds precision gates, censoring and standard recovery; the i-spi-compute worker writes the rows; I-SPI reads them. A test keeps the DDL and the contract in sync.</p>
 <div class="section level2">
 <h2 id="decisions">Decisions<a class="anchor" aria-label="anchor" href="#decisions"></a></h2>
 <ol style="list-style-type: decimal"><li>
@@ -86,7 +89,7 @@
 <h2 id="rollout">Rollout<a class="anchor" aria-label="anchor" href="#rollout"></a></h2>
 <ol style="list-style-type: decimal"><li>curveRcore 0.7.0: this contract, DDL, gating/censoring over all point types, standard recovery, <code>control_reference</code> + <code>calib_controls_qc</code>, the backfill function, and the release-manifest pieces (<code>schema_version</code>, <code>calib_run.manifest</code>, <code><a href="reference/release_manifest.html">release_manifest()</a></code>).</li>
 <li>curveRfreq / curveRbayes 0.6.0: <code>controls =</code> argument and an <code>estimate_standards</code> option (defaults leave output unchanged).</li>
-<li>i-spi-compute migration 011 (same statements as the 0.7.0 DDL additions, plus the <code>control_for_fit</code> view) and worker 1.1.0. Applied before the new worker starts; additive only, no downtime.</li>
+<li>i-spi-compute migration 011, now <code>inst/sql/history/011_point_estimates_reference_manifest.sql</code> (same statements as the 0.7.0 DDL additions, plus the <code>control_for_fit</code> view) and worker 1.1.0. Applied before the new worker starts; additive only, no downtime.</li>
 <li>One-off backfill (below) of every curve fitted before 0.7.0.</li>
 <li>I-SPI 1.1.0: clone/delete include <code>calib_controls</code> (and the <code>control_reference</code> rows of a cloned study); Replicate Linearity and exports read only stored estimates. Because of the backfill there is no in-app fallback computation.</li>
 </ol></div>
