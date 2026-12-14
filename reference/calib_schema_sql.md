@@ -27,5 +27,5 @@ A character vector of lines.
 
 ``` r
 length(calib_schema_sql("calib"))
-#> [1] 981
+#> [1] 985
 ```

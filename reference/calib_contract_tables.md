@@ -37,7 +37,7 @@ calib_contract_tables()
 #> 5   control_reference reference        18             1    0.7.0
 #> 6      calib_diag_run    result        25             1    0.9.0
 #> 7    calib_diag_curve    result         7             3    0.9.0
-#> 8    calib_diag_group    result         6             3   0.11.0
+#> 8    calib_diag_group    result         6             4   0.11.0
 #> 9  calib_diag_pattern    result        11             4    0.9.0
 #> 10 calib_diag_finding    result        11             4    0.9.0
 #> 11  calib_diag_action    result         7             5    0.9.0

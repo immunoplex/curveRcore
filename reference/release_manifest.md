@@ -71,7 +71,7 @@ the entries of `extra`. Serialise with
 ``` r
 m <- release_manifest("example", "1.0.0", cmdstan = FALSE)
 m$calib_schema
-#> [1] "0.11.0"
+#> [1] "0.11.1"
 cat(manifest_json(m))
-#> {"manifest_version":1,"created_at":"2026-12-14T09:31:49Z","component":"example","version":"1.0.0","commit":null,"r_version":"4.6.2","platform":"x86_64-pc-linux-gnu","packages":{"curveRcore":"0.17.0","curveRfreq":null,"curveRbayes":null,"curveRweights":null},"cmdstan":null,"calib_schema":"0.11.0","renv_lock_md5":null}
+#> {"manifest_version":1,"created_at":"2026-12-14T09:44:17Z","component":"example","version":"1.0.0","commit":null,"r_version":"4.6.2","platform":"x86_64-pc-linux-gnu","packages":{"curveRcore":"0.17.1","curveRfreq":null,"curveRbayes":null,"curveRweights":null},"cmdstan":null,"calib_schema":"0.11.1","renv_lock_md5":null}
 ```

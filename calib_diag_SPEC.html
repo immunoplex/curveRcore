@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Stored fit diagnostics and pattern results (schema 0.9.0; reshaped in 0.10.0; group table in 0.11.0)</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.17.0/calib_diag_SPEC.md" class="external-link"><code>calib_diag_SPEC.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/calib_diag_SPEC.md" class="external-link"><code>calib_diag_SPEC.md</code></a></small>
     </div>
 
 <div id="stored-fit-diagnostics-and-pattern-results-schema-090-reshaped-in-0100-group-table-in-0110" class="section level1">
@@ -58,8 +58,8 @@
 <td>curve and method of an evaluation, with the curve’s detail</td>
 <td>(<code>run_id</code>, <code>curve_id</code>, <code>method</code>)</td>
 </tr><tr><td><code>calib_diag_group</code></td>
-<td>run, multiplate group and method: the detail shared by the curves fitted together, stored once (0.11.0; <strong>the one table not keyed by <code>curve_id</code></strong>)</td>
-<td>(<code>run_id</code>, <code>multiplate_group_id</code>, <code>method</code>); a curve finds it through <code>curve_lookup.multiplate_group_id</code>; no foreign key to <code>curve_lookup</code>
+<td>run, multiplate group, method and fit job (the fit unit): the detail shared by the curves fitted together, stored once (0.11.0; <strong>the one table not keyed by <code>curve_id</code></strong>)</td>
+<td>(<code>run_id</code>, <code>multiplate_group_id</code>, <code>method</code>, <code>fit_job_id</code>); a curve finds it through <code>curve_lookup.multiplate_group_id</code>, its <code>method</code> and its own <code>fit_job_id</code>; no foreign key to <code>curve_lookup</code>
 </td>
 </tr><tr><td><code>calib_diag_pattern</code></td>
 <td>curve, method and pattern</td>

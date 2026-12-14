@@ -43,7 +43,7 @@ Result tables, written for each evaluation:
 |----|----|----|
 | `calib_diag_run` | evaluation of an experiment (metadata only: hash, versions, status, the four stamps) | `run_id` (given by the database) |
 | `calib_diag_curve` | curve and method of an evaluation, with the curve’s detail | (`run_id`, `curve_id`, `method`) |
-| `calib_diag_group` | run, multiplate group and method: the detail shared by the curves fitted together, stored once (0.11.0; **the one table not keyed by `curve_id`**) | (`run_id`, `multiplate_group_id`, `method`); a curve finds it through `curve_lookup.multiplate_group_id`; no foreign key to `curve_lookup` |
+| `calib_diag_group` | run, multiplate group, method and fit job (the fit unit): the detail shared by the curves fitted together, stored once (0.11.0; **the one table not keyed by `curve_id`**) | (`run_id`, `multiplate_group_id`, `method`, `fit_job_id`); a curve finds it through `curve_lookup.multiplate_group_id`, its `method` and its own `fit_job_id`; no foreign key to `curve_lookup` |
 | `calib_diag_pattern` | curve, method and pattern | (`run_id`, `curve_id`, `method`, `pattern`); `basis` is `curve` or `fit group` |
 | `calib_diag_finding` | curve, method and finding | (`run_id`, `curve_id`, `method`, `finding`); `basis` is `curve`, `fit group` or `experiment` |
 | `calib_diag_action` | curve, method and strategy action | (`run_id`, `curve_id`, `method`, `priority`, `action`) |

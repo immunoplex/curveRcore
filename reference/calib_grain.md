@@ -36,11 +36,11 @@ reviewed edit of the declaration, a "Contract change" section in
 
 `basis` is `curve_lookup` itself; `curve` is one row per `curve_id`;
 `curve_method` is one row per `curve_id` and `method`; `group_method` is
-one row per `multiplate_group_id` and `method`, a result shared by the
-curves fitted together and stored once (`calib_diag_group`, 0.11.0, the
-one reviewed exception); `exempt` is not a per-fit result (the run
-header, the card library, settings, the ledger, the raw assay tables),
-with the reason given.
+one row per `multiplate_group_id`, `method` and fit job (the fit unit),
+a result shared by the curves fitted together and stored once
+(`calib_diag_group`, 0.11.0, the one reviewed exception); `exempt` is
+not a per-fit result (the run header, the card library, settings, the
+ledger, the raw assay tables), with the reason given.
 
 ## Foreign keys
 
