@@ -6,13 +6,13 @@
 \usage{
 validate_diag_table(
   x,
-  table = c("run", "unit", "unit_curve", "pattern", "finding", "rules", "card", "topic")
+  table = c("run", "curve", "pattern", "finding", "action", "rules", "card", "topic")
 )
 }
 \arguments{
 \item{x}{Data frame of rows to be written.}
 
-\item{table}{One of \code{"run"}, \code{"unit"}, \code{"unit_curve"}, \code{"pattern"}, \code{"finding"},
+\item{table}{One of \code{"run"}, \code{"curve"}, \code{"pattern"}, \code{"finding"}, \code{"action"},
 \code{"rules"}, \code{"card"}, \code{"topic"}.}
 }
 \value{
@@ -20,13 +20,15 @@ validate_diag_table(
 }
 \description{
 Verifies that a data frame destined for one of the stored diagnostics tables
-(\code{calib_diag_run}, \code{calib_diag_unit}, \code{calib_diag_unit_curve},
-\code{calib_diag_pattern}, \code{calib_diag_finding}, or the card library tables
+(\code{calib_diag_run}, \code{calib_diag_curve}, \code{calib_diag_pattern},
+\code{calib_diag_finding}, \code{calib_diag_action}, or the card library tables
 \code{calib_diag_rules}, \code{calib_diag_card}, \code{calib_diag_topic}) contains no column the
 contract does not know, has every key and non-nullable column filled, holds only
 allowed values where a column has a fixed vocabulary, and has no duplicate keys.
 Columns the database fills in (\code{run_id} of a new run, \code{pattern_row_id},
-\code{created_at}, \code{is_current}, \code{details_pruned}, \code{published_at}) may be absent. Stops
+\code{created_at}, \code{is_current}, \code{details_pruned}, \code{published_at}) may be absent.
+Every result table is keyed by \code{curve_id} and \code{method} (the basis rule, see
+\code{\link[=calib_grain]{calib_grain()}}). Stops
 with a message listing the problems, so a bad batch is caught before it reaches
 the database.
 }

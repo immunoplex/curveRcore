@@ -2,6 +2,9 @@
 # calib_contract.R -- the registry of the tables the data contract describes, and
 # the checks that use it (design note, decisions 11, 20, 31 and 45).
 #
+# THE BASIS RULE: curve_id of curve_lookup is the basis of every per-fit result. See
+# calib_grain() (R/grain_contract.R) for the declared grain of every table.
+#
 # The contract covers a GROWING SUBSET of the schema: the tables below, each with
 # its columns, types, keys and a description. inst/sql/calib_schema.sql holds the
 # DDL; tests keep the two in step. A dependent (the worker, the app, the pattern
@@ -13,8 +16,8 @@
   sample = "calib_weights", fit = "calib_weights_fit",
   controls = "calib_controls", standards = "calib_standards",
   control_reference = "control_reference",
-  run = "calib_diag_run", unit = "calib_diag_unit", unit_curve = "calib_diag_unit_curve",
-  pattern = "calib_diag_pattern", finding = "calib_diag_finding",
+  run = "calib_diag_run", curve = "calib_diag_curve", pattern = "calib_diag_pattern",
+  finding = "calib_diag_finding", action = "calib_diag_action",
   rules = "calib_diag_rules", card = "calib_diag_card", topic = "calib_diag_topic",
   ledger = "schema_migrations", help = "calib_schema_help")
 
@@ -29,10 +32,10 @@
     i("standards", "result", "Modelled estimates for each calibrator, with recovery."),
     i("control_reference", "reference", "Assigned values and limits of the control materials."),
     i("run", "result", "One row per evaluation of an experiment by the fit diagnostics."),
-    i("unit", "result", "One row per fit unit of an evaluation, with its full detail."),
-    i("unit_curve", "result", "One row per curve in a fit unit."),
-    i("pattern", "result", "One row per unit and pattern, and one per curve a pattern fired on."),
-    i("finding", "result", "One row per unit and finding of the fit diagnostic report."),
+    i("curve", "result", "One row per curve and method of an evaluation, with the curve's detail."),
+    i("pattern", "result", "One row per curve, method and pattern."),
+    i("finding", "result", "One row per curve, method and finding of the fit diagnostic report."),
+    i("action", "result", "One row per curve, method and action of the experiment's strategy."),
     i("rules", "reference", "One row per published rule version of the card library."),
     i("card", "reference", "One row per rule version and pattern card."),
     i("topic", "reference", "One row per rule version and help topic."),

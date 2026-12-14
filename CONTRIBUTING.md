@@ -16,6 +16,8 @@ this one ever disagree, **this one wins**.
 
 Org: `immunoplex`. Hub site: <https://immunoplex.github.io/curveR>.
 
+> **The basis rule.** `curve_id` of `curve_lookup` is the basis of every per-fit result. A table that holds a result about a fit is keyed by `curve_id` (and by `method` where a curve has more than one fit). Nothing is stored at a broader grain, and nothing recreates `curve_lookup` or copies its columns. `calib_grain()` declares the grain of every table; a test fails when the declaration and the schema disagree. Moving away from `curve_id` as the basis is a major act: it needs a reviewed edit of the declaration, a "Contract change" section in `NEWS.md` and a version number that marks it.
+
 ------------------------------------------------------------------------
 
 ## 1. What the ecosystem is

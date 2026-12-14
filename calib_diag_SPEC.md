@@ -1,4 +1,8 @@
-# Stored fit diagnostics and pattern results (schema 0.9.0)
+# Stored fit diagnostics and pattern results (schema 0.9.0; reshaped in 0.10.0)
+
+> **The basis rule.** `curve_id` of `curve_lookup` is the basis of every per-fit result. A table that holds a result about a fit is keyed by `curve_id` (and by `method` where a curve has more than one fit). Nothing is stored at a broader grain, and nothing recreates `curve_lookup` or copies its columns. `calib_grain()` declares the grain of every table; a test fails when the declaration and the schema disagree. Moving away from `curve_id` as the basis is a major act: it needs a reviewed edit of the declaration, a "Contract change" section in `NEWS.md` and a version number that marks it.
+
+**0.10.0 (curveRcore 0.16.0, a contract change).** Every diagnostic is per curve and method; the tables keyed by fit unit (`calib_diag_unit`, `calib_diag_unit_curve`) were removed. The table list and decisions 1 and 6 below describe the 0.10.0 shape; the unit-keyed text of the 0.9.0 design is superseded.
 
 **Goal.** Store, once per evaluation of an experiment, the fit diagnostic findings and the
 pattern results that the fit diagnostics report shows, together with the card text that
@@ -16,11 +20,13 @@ Result tables, written for each evaluation:
 
 | Table | One row per | Key |
 |---|---|---|
-| `calib_diag_run` | evaluation of an experiment | `run_id` (given by the database) |
-| `calib_diag_unit` | fit unit of an evaluation | (`run_id`, `unit`) |
-| `calib_diag_unit_curve` | curve in a fit unit | (`run_id`, `unit`, `curve_id`) |
-| `calib_diag_pattern` | unit and pattern, plus one per curve a pattern fired on | `pattern_row_id`; the grain (`run_id`, `unit`, `pattern`, `curve_id`) is unique, an empty `curve_id` (the unit-level row) counting as one value |
-| `calib_diag_finding` | unit and finding (the unit `(experiment)` holds findings about the whole experiment) | (`run_id`, `unit`, `finding`) |
+| `calib_diag_run` | evaluation of an experiment (metadata only: hash, versions, status, the four stamps) | `run_id` (given by the database) |
+| `calib_diag_curve` | curve and method of an evaluation, with the curve's detail | (`run_id`, `curve_id`, `method`) |
+| `calib_diag_pattern` | curve, method and pattern | (`run_id`, `curve_id`, `method`, `pattern`); `basis` is `curve` or `fit group` |
+| `calib_diag_finding` | curve, method and finding | (`run_id`, `curve_id`, `method`, `finding`); `basis` is `curve`, `fit group` or `experiment` |
+| `calib_diag_action` | curve, method and strategy action | (`run_id`, `curve_id`, `method`, `priority`, `action`) |
+
+The pattern, finding and action rows refer to `calib_diag_curve` with (`run_id`, `curve_id`, `method`) and to `curve_lookup` with `curve_id`. No column of `curve_lookup` is copied: readers join on `curve_id`. A fact that belongs to a whole fit group (the curves fitted together: same method, multiplate group and fit job) or to the experiment is copied onto each member curve, and `basis` says so.
 
 Reference tables, the card library, written once per published rule version:
 
@@ -36,9 +42,9 @@ and columns). Column by column, see `calib_contract()`.
 
 ## Decisions
 
-1. **Findings and patterns are separate tables.** A pattern row is a unit by pattern with an
-   optional curve and JSON evidence; a finding row is a unit by finding with text and no
-   curve. One shared `run_id` keeps the two consistent.
+1. **Findings and patterns are separate tables.** A pattern row is a curve by method by pattern
+   with JSON evidence; a finding row is a curve by method by finding with text. One shared
+   `run_id` keeps the two consistent.
 2. **One run id per evaluation.** The worker writes a new run and all its rows in one
    transaction, sets `is_current` on it and clears it on the earlier run of that experiment.
    A partial unique index allows at most one current run per experiment. A failed
