@@ -200,21 +200,26 @@ test_that("a script made for one database refuses to run on another", {
   expect_true(a$status != 0L); expect_match(a$out, "structure fingerprint", fixed = TRUE)
 })
 
-test_that("the ten tables added in 0.9.0 exist and enforce their keys and checks", {
+test_that("the tables added in 0.9.0 and reshaped in 0.10.0 exist and enforce their keys and checks", {
   skip_if_no_pg()
   db <- pg_snapshot_db("new10"); con <- pg_con(db)
   tbl <- DBI::dbGetQuery(con, "SELECT tablename FROM pg_tables WHERE schemaname = 'madi_results'")$tablename
-  new10 <- c("calib_diag_run", "calib_diag_unit", "calib_diag_unit_curve", "calib_diag_pattern",
-             "calib_diag_finding", "calib_diag_rules", "calib_diag_card", "calib_diag_topic",
+  new10 <- c("calib_diag_run", "calib_diag_curve", "calib_diag_pattern",
+             "calib_diag_finding", "calib_diag_action", "calib_diag_rules", "calib_diag_card", "calib_diag_topic",
              "schema_migrations", "calib_schema_help")
   expect_true(all(new10 %in% tbl))
   run <- function(sql) pg_psql(db, sql = sql)
+  CURVE_SETUP <- paste("INSERT INTO madi_results.curve_lookup",
+    "(curve_id, project_id, study_accession, experiment_accession, plateid, plate, nominal_sample_dilution)",
+    "OVERRIDING SYSTEM VALUE VALUES (9001, 1, 'S', 'E', 'P1', 'P1', '1');")
   ok <- run(paste(
     "INSERT INTO madi_results.calib_diag_run (project_id, study_accession, experiment_accession, is_current, status, input_hash, rule_version)",
     "VALUES (1, 'S', 'E', true, 'ok', 'h1', 'r1');",
-    "INSERT INTO madi_results.calib_diag_unit (run_id, unit, method) VALUES (1, 'u1', 'frequentist');",
-    "INSERT INTO madi_results.calib_diag_pattern (run_id, unit, curve_id, pattern, level) VALUES (1, 'u1', NULL, 'P1', 'clear');",
-    "INSERT INTO madi_results.calib_diag_finding (run_id, unit, finding, severity) VALUES (1, '(experiment)', 'f1', 'info');",
+    CURVE_SETUP,
+    "INSERT INTO madi_results.calib_diag_curve (run_id, curve_id, method) VALUES (1, 9001, 'frequentist');",
+    "INSERT INTO madi_results.calib_diag_pattern (run_id, curve_id, method, pattern, basis, level) VALUES (1, 9001, 'frequentist', 'P1', 'fit group', 'clear');",
+    "INSERT INTO madi_results.calib_diag_finding (run_id, curve_id, method, finding, basis, severity) VALUES (1, 9001, 'frequentist', 'f1', 'experiment', 'info');",
+    "INSERT INTO madi_results.calib_diag_action (run_id, curve_id, method, priority, action, basis) VALUES (1, 9001, 'frequentist', 1, 'a1', 'experiment');",
     "INSERT INTO madi_results.calib_diag_rules (rule_version) VALUES ('r1');",
     "INSERT INTO madi_results.calib_diag_card (rule_version, card_id, card_end) VALUES ('r1', 'P1', 'upper');",
     "INSERT INTO madi_results.calib_diag_topic (rule_version, topic_id) VALUES ('r1', 'patterns.P1');",
@@ -225,18 +230,23 @@ test_that("the ten tables added in 0.9.0 exist and enforce their keys and checks
   refuse("INSERT INTO madi_results.calib_diag_run (project_id, study_accession, experiment_accession, is_current, status, input_hash, rule_version) VALUES (1, 'S', 'E', true, 'ok', 'h2', 'r1');", "duplicate key|unique")
   expect_equal(run("INSERT INTO madi_results.calib_diag_run (project_id, study_accession, experiment_accession, is_current, status, input_hash, rule_version) VALUES (1, 'S', 'E', false, 'failed', 'h2', 'r1');")$status, 0L)
   refuse("INSERT INTO madi_results.calib_diag_run (project_id, study_accession, experiment_accession, status, input_hash, rule_version) VALUES (1, 'S', 'E', 'bad', 'h', 'r1');", "check")
-  # the pattern grain is unique, also for the unit row (curve_id null)
-  refuse("INSERT INTO madi_results.calib_diag_pattern (run_id, unit, curve_id, pattern) VALUES (1, 'u1', NULL, 'P1');", "duplicate key|unique")
-  refuse("INSERT INTO madi_results.calib_diag_pattern (run_id, unit, curve_id, pattern) VALUES (1, 'nounit', NULL, 'P2');", "foreign key|violates")
+  # the grain is (run_id, curve_id, method, pattern); a curve must exist in curve_lookup and in the run's curve rows
+  refuse("INSERT INTO madi_results.calib_diag_pattern (run_id, curve_id, method, pattern, basis) VALUES (1, 9001, 'frequentist', 'P1', 'curve');", "duplicate key|unique")
+  refuse("INSERT INTO madi_results.calib_diag_pattern (run_id, curve_id, method, pattern, basis) VALUES (1, 9001, 'bayesian', 'P2', 'curve');", "foreign key|violates")
+  refuse("INSERT INTO madi_results.calib_diag_curve (run_id, curve_id, method) VALUES (1, 424242, 'frequentist');", "foreign key|violates")
+  refuse("INSERT INTO madi_results.calib_diag_curve (run_id, curve_id, method) VALUES (1, 9001, 'other');", "check")
+  refuse("INSERT INTO madi_results.calib_diag_pattern (run_id, curve_id, method, pattern, basis) VALUES (1, 9001, 'frequentist', 'P3', 'experiment');", "check")
+  refuse("INSERT INTO madi_results.calib_diag_pattern (run_id, curve_id, method, pattern, basis) VALUES (1, NULL, 'frequentist', 'P3', 'curve');", "null")
   refuse("INSERT INTO madi_results.calib_diag_card (rule_version, card_id, card_end) VALUES ('r1', 'P2', 'middle');", "check")
   refuse("INSERT INTO madi_results.calib_diag_card (rule_version, card_id, card_end) VALUES ('nope', 'P2', 'upper');", "foreign key|violates")
   refuse("INSERT INTO madi_results.calib_schema_help (contract_version, schema_version, table_name, column_name) VALUES ('0.15.0', '0.9.0', 't', NULL);", "duplicate key|unique")
   refuse("INSERT INTO madi_results.schema_migrations (kind, schema_version) VALUES ('other', '0.9.0');", "check")
   # deleting a run removes its children
   expect_equal(run("DELETE FROM madi_results.calib_diag_run WHERE run_id = 1;")$status, 0L)
-  n <- DBI::dbGetQuery(con, paste("SELECT (SELECT count(*) FROM madi_results.calib_diag_unit) +",
+  n <- DBI::dbGetQuery(con, paste("SELECT (SELECT count(*) FROM madi_results.calib_diag_curve) +",
                                   "(SELECT count(*) FROM madi_results.calib_diag_pattern) +",
-                                  "(SELECT count(*) FROM madi_results.calib_diag_finding) AS n"))$n
+                                  "(SELECT count(*) FROM madi_results.calib_diag_finding) +",
+                                  "(SELECT count(*) FROM madi_results.calib_diag_action) AS n"))$n
   expect_equal(as.numeric(n), 0)
   # the load wrote its ledger row, and a second load does not add another
   pg_load(db, pg_snapshot_files())

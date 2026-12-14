@@ -8,8 +8,8 @@ test_that("the registry describes 15 tables with consistent columns and keys", {
   ctr <- calib_contract()
   expect_setequal(unique(ctr$table), c(
     "calib_weights", "calib_weights_fit", "calib_controls", "calib_standards", "control_reference",
-    "calib_diag_run", "calib_diag_unit", "calib_diag_unit_curve", "calib_diag_pattern",
-    "calib_diag_finding", "calib_diag_rules", "calib_diag_card", "calib_diag_topic",
+    "calib_diag_run", "calib_diag_curve", "calib_diag_pattern",
+    "calib_diag_finding", "calib_diag_action", "calib_diag_rules", "calib_diag_card", "calib_diag_topic",
     "schema_migrations", "calib_schema_help"))
   expect_false(anyDuplicated(ctr[c("table", "column")]) > 0)
   expect_true(all(nzchar(ctr$type)) && all(nzchar(ctr$description)))
@@ -23,7 +23,7 @@ test_that("the registry describes 15 tables with consistent columns and keys", {
   }
   # a key column is never nullable
   expect_false(any(ctr$key & ctr$nullable))
-  expect_equal(nrow(calib_contract("calib_diag_run")), 23L)
+  expect_equal(nrow(calib_contract("calib_diag_run")), 25L)
   expect_error(calib_contract("no_such_table"), "not a table of the data contract")
   tb <- calib_contract_tables()
   expect_equal(nrow(tb), 15L)
@@ -65,12 +65,17 @@ test_that("validate_diag_table accepts good rows and refuses bad ones", {
   card$card_end <- "upper"
   expect_invisible(validate_diag_table(card, "card"))
   expect_error(validate_diag_table(rbind(card, card), "card"), "duplicate")
-  # the unit row of a pattern has no curve: two of them for one pattern are a duplicate
-  pat <- data.frame(run_id = 1, unit = "u", curve_id = NA_real_, pattern = c("P1", "P1"))
+  # a pattern row is per curve and method: a repeat is a duplicate; a row without a curve is refused
+  pat <- data.frame(run_id = 1, curve_id = 7, method = "frequentist", pattern = c("P1", "P1"), basis = "curve")
   expect_error(validate_diag_table(pat, "pattern"), "duplicate")
   pat$pattern <- c("P1", "P2")
   expect_invisible(validate_diag_table(pat, "pattern"))
-  expect_invisible(validate_diag_table(data.frame(run_id = 1, unit = "u", finding = "f"), "finding"))
+  expect_error(validate_diag_table(transform(pat, curve_id = NA_real_), "pattern"), "missing values")
+  expect_error(validate_diag_table(transform(pat, basis = "experiment"), "pattern"), "not allowed")
+  expect_error(validate_diag_table(transform(pat, method = "other"), "pattern"), "not allowed")
+  expect_error(validate_diag_table(pat[setdiff(names(pat), "curve_id")], "pattern"), "missing required")
+  expect_invisible(validate_diag_table(data.frame(run_id = 1, curve_id = 7, method = "bayesian", finding = "f", basis = "experiment"), "finding"))
+  expect_error(validate_diag_table(data.frame(run_id = 1, unit = "u", finding = "f"), "finding"), "unknown column")
 })
 
 test_that("the database matches the contract for every table, column, type and nullability", {
@@ -89,14 +94,14 @@ test_that("check_schema reports a missing table, a missing column and a wrong ty
   db <- pg_snapshot_db("contract2"); con <- pg_con(db)
   r <- pg_psql(db, sql = paste(
     "ALTER TABLE madi_results.calib_diag_run DROP COLUMN seconds;",
-    "ALTER TABLE madi_results.calib_diag_unit ALTER COLUMN n_plates TYPE bigint;",
+    "ALTER TABLE madi_results.calib_diag_curve ALTER COLUMN basis_group_size TYPE bigint;",
     "ALTER TABLE madi_results.calib_diag_run ALTER COLUMN error SET NOT NULL;",
     "DROP TABLE madi_results.calib_diag_topic;"))
   expect_equal(r$status, 0L, info = r$out)
   p <- check_schema(con, error = FALSE)
   has <- function(tb, col, pat) any(p$table == tb & (p$column == col | (is.na(p$column) & is.na(col))) & grepl(pat, p$problem, fixed = TRUE))
   expect_true(has("calib_diag_run", "seconds", "column missing"))
-  expect_true(has("calib_diag_unit", "n_plates", "type differs"))
+  expect_true(has("calib_diag_curve", "basis_group_size", "type differs"))
   expect_true(has("calib_diag_run", "error", "nullability differs"))
   expect_true(has("calib_diag_topic", NA_character_, "table missing"))
   expect_error(check_schema(con), "does not match")
