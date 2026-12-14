@@ -15,7 +15,7 @@ approaches — or comparing them directly — requires no data wrangling.
 
 </div>
 
-> **The basis rule.** `curve_id` of `curve_lookup` is the basis of every per-fit result. A table that holds a result about a fit is keyed by `curve_id` (and by `method` where a curve has more than one fit). Nothing is stored at a broader grain, and nothing recreates `curve_lookup` or copies its columns. `calib_grain()` declares the grain of every table; a test fails when the declaration and the schema disagree. Moving away from `curve_id` as the basis is a major act: it needs a reviewed edit of the declaration, a "Contract change" section in `NEWS.md` and a version number that marks it.
+> **The basis rule.** `curve_id` of `curve_lookup` is the basis of every per-fit result. A table that holds a result about a fit is keyed by `curve_id` (and by `method` where a curve has more than one fit). Nothing is stored at a broader grain, with ONE reviewed exception (0.11.0): `calib_diag_group` holds the part shared by the curves fitted together once per run, `multiplate_group_id` and `method`, instead of copying it onto every member curve. Nothing recreates `curve_lookup` or copies its columns. `calib_grain()` declares the grain of every table; a test fails when the declaration and the schema disagree. Moving away from `curve_id` as the basis is a major act: it needs a reviewed edit of the declaration, a "Contract change" section in `NEWS.md` and a version number that marks it.
 
 ---
 

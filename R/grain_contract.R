@@ -3,7 +3,8 @@
 #
 #   curve_id of curve_lookup is the basis of every per-fit result. A table that
 #   holds a result about a fit is keyed by curve_id (and by method where a curve
-#   has more than one fit). Nothing is stored at a broader grain, and nothing
+#   has more than one fit). Nothing is stored at a broader grain, with ONE reviewed exception
+#   (calib_diag_group, 0.11.0: the part shared by a fit group, stored once), and nothing
 #   recreates curve_lookup or copies its columns.
 #
 # This file says what grain each table has. A test (test-grain_contract.R) reads the
@@ -18,7 +19,10 @@
 # =============================================================================
 
 # grain: "basis" (curve_lookup itself), "curve" (one row per curve_id),
-#        "curve_method" (one row per curve_id and method), "exempt" (not a per-fit result; reason given)
+#        "curve_method" (one row per curve_id and method),
+#        "group_method" (one row per multiplate_group_id and method: a result SHARED by the curves fitted together,
+#                        stored once instead of copied onto every member curve; 0.11.0, a reviewed exception, see NEWS),
+#        "exempt" (not a per-fit result; reason given)
 # fk:    "declared" (a foreign key to curve_lookup(curve_id) is in the snapshot),
 #        "none today" (the column exists, no foreign key is declared; recorded, not forced), "" (no curve_id)
 # copies: columns of curve_lookup (other than curve_id and created_at, a row's own time) the table also holds
@@ -50,6 +54,8 @@
     g("calib_diag_pattern", "curve_method", "declared"),
     g("calib_diag_finding", "curve_method", "declared"),
     g("calib_diag_action", "curve_method", "declared"),
+    # ---- per multiplate group and method: the one reviewed exception to curve_id as the key (0.11.0) ----
+    g("calib_diag_group", "group_method", reason = "The detail shared by the curves fitted together, stored once per run, multiplate_group_id and method because copying it onto every member curve made a run 6 to 8 times larger (measured). The curve rows reference it through curve_lookup.multiplate_group_id; no curve_lookup column is copied."),
     # ---- exemptions, each with its reason ----
     g("calib_diag_run", "exempt", reason = "Run header: metadata of one evaluation (hash, versions, status, stamps). It holds no diagnostic result; every result is keyed by run_id, curve_id and method."),
     g("calib_diag_rules", "exempt", reason = "Reference table: the card library, one row per rule version."),
@@ -82,7 +88,8 @@
 #'
 #' **`curve_id` of `curve_lookup` is the basis of every per-fit result.** A table
 #' that holds a result about a fit is keyed by `curve_id` (and by `method` where a
-#' curve has more than one fit). Nothing is stored at a broader grain, and nothing
+#' curve has more than one fit). Nothing is stored at a broader grain, with ONE reviewed
+#' exception (`calib_diag_group`, 0.11.0: the part shared by a fit group, stored once), and nothing
 #' recreates `curve_lookup` or copies its columns. This function returns the grain
 #' declared for every table of the schema snapshot; a test fails when a table has no
 #' declared grain, when a table declared per curve lacks `curve_id` (or `method`),
@@ -97,7 +104,9 @@
 #'
 #' @section Grains:
 #' `basis` is `curve_lookup` itself; `curve` is one row per `curve_id`;
-#' `curve_method` is one row per `curve_id` and `method`; `exempt` is not a per-fit
+#' `curve_method` is one row per `curve_id` and `method`; `group_method` is one row per
+#' `multiplate_group_id` and `method`, a result shared by the curves fitted together and
+#' stored once (`calib_diag_group`, 0.11.0, the one reviewed exception); `exempt` is not a per-fit
 #' result (the run header, the card library, settings, the ledger, the raw assay
 #' tables), with the reason given.
 #'

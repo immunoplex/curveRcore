@@ -204,7 +204,7 @@ test_that("the tables added in 0.9.0 and reshaped in 0.10.0 exist and enforce th
   skip_if_no_pg()
   db <- pg_snapshot_db("new10"); con <- pg_con(db)
   tbl <- DBI::dbGetQuery(con, "SELECT tablename FROM pg_tables WHERE schemaname = 'madi_results'")$tablename
-  new10 <- c("calib_diag_run", "calib_diag_curve", "calib_diag_pattern",
+  new10 <- c("calib_diag_run", "calib_diag_curve", "calib_diag_group", "calib_diag_pattern",
              "calib_diag_finding", "calib_diag_action", "calib_diag_rules", "calib_diag_card", "calib_diag_topic",
              "schema_migrations", "calib_schema_help")
   expect_true(all(new10 %in% tbl))
@@ -241,11 +241,19 @@ test_that("the tables added in 0.9.0 and reshaped in 0.10.0 exist and enforce th
   refuse("INSERT INTO madi_results.calib_diag_card (rule_version, card_id, card_end) VALUES ('nope', 'P2', 'upper');", "foreign key|violates")
   refuse("INSERT INTO madi_results.calib_schema_help (contract_version, schema_version, table_name, column_name) VALUES ('0.15.0', '0.9.0', 't', NULL);", "duplicate key|unique")
   refuse("INSERT INTO madi_results.schema_migrations (kind, schema_version) VALUES ('other', '0.9.0');", "check")
+  # the group table (0.11.0): keyed by run, multiplate group and method; no curve_id, no foreign key to curve_lookup
+  G1 <- "00000000-0000-0000-0000-000000000001"
+  expect_equal(run(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method, n_curves, group_json) VALUES (1, '%s', 'frequentist', 2, '{}');", G1))$status, 0L)
+  refuse(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method) VALUES (1, '%s', 'frequentist');", G1), "duplicate key|unique")
+  expect_equal(run(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method) VALUES (1, '%s', 'bayesian');", G1))$status, 0L)   # the other method is its own row
+  refuse(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method) VALUES (1, '%s', 'other');", G1), "check")
+  refuse(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method) VALUES (99, '%s', 'frequentist');", G1), "foreign key|violates")
   # deleting a run removes its children
   expect_equal(run("DELETE FROM madi_results.calib_diag_run WHERE run_id = 1;")$status, 0L)
   n <- DBI::dbGetQuery(con, paste("SELECT (SELECT count(*) FROM madi_results.calib_diag_curve) +",
                                   "(SELECT count(*) FROM madi_results.calib_diag_pattern) +",
                                   "(SELECT count(*) FROM madi_results.calib_diag_finding) +",
+                                  "(SELECT count(*) FROM madi_results.calib_diag_group) +",
                                   "(SELECT count(*) FROM madi_results.calib_diag_action) AS n"))$n
   expect_equal(as.numeric(n), 0)
   # the load wrote its ledger row, and a second load does not add another

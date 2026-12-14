@@ -14,7 +14,8 @@ table also holds) and \code{reason}.
 \description{
 \strong{\code{curve_id} of \code{curve_lookup} is the basis of every per-fit result.} A table
 that holds a result about a fit is keyed by \code{curve_id} (and by \code{method} where a
-curve has more than one fit). Nothing is stored at a broader grain, and nothing
+curve has more than one fit). Nothing is stored at a broader grain, with ONE reviewed
+exception (\code{calib_diag_group}, 0.11.0: the part shared by a fit group, stored once), and nothing
 recreates \code{curve_lookup} or copies its columns. This function returns the grain
 declared for every table of the schema snapshot; a test fails when a table has no
 declared grain, when a table declared per curve lacks \code{curve_id} (or \code{method}),
@@ -31,7 +32,9 @@ number that marks it.
 \section{Grains}{
 
 \code{basis} is \code{curve_lookup} itself; \code{curve} is one row per \code{curve_id};
-\code{curve_method} is one row per \code{curve_id} and \code{method}; \code{exempt} is not a per-fit
+\code{curve_method} is one row per \code{curve_id} and \code{method}; \code{group_method} is one row per
+\code{multiplate_group_id} and \code{method}, a result shared by the curves fitted together and
+stored once (\code{calib_diag_group}, 0.11.0, the one reviewed exception); \code{exempt} is not a per-fit
 result (the run header, the card library, settings, the ledger, the raw assay
 tables), with the reason given.
 }
