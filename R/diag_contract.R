@@ -51,14 +51,14 @@
     r("curve", "fit_job_id", "varchar(64)", FALSE, TRUE, "Compute job that made the fit the diagnostics describe."),
     r("curve", "is_fallback", "boolean", FALSE, TRUE, "True if the curve was fitted by a fallback model."),
     r("curve", "basis_group_size", "integer", FALSE, TRUE, "Number of curves fitted together with this one (its fit group)."),
-    r("curve", "detail_json", "jsonb", FALSE, TRUE, "The curve's own detail (settings, sampler table, standard strength, its own plate's figures). The part shared by the curves fitted together is NOT copied here: it is one row of calib_diag_group (0.11.0)."),
+    r("curve", "detail_json", "jsonb", FALSE, TRUE, "The curve's own detail (settings, sampler table, standard strength, its own plate's figures). The part shared by the curves fitted together is NOT copied here: it is one row of calib_diag_group, found through its fit_job_id (0.11.0)."),
     # ---- calib_diag_group: the part shared by the curves fitted together, stored ONCE (0.11.0) ----
     # This is the one diagnostics table that is not keyed by curve_id. It exists because copying the
     # shared part onto every member curve made a run 6 to 8 times larger (measured on six experiments).
     r("group", "run_id", "bigint", TRUE, FALSE, "The evaluation (FK to calib_diag_run, deleted with it).", "0.11.0"),
     r("group", "multiplate_group_id", "uuid", TRUE, FALSE, "The group of curves fitted together, as curve_lookup.multiplate_group_id gives it. Not a foreign key: curve_lookup holds one row per curve, so the value repeats there.", "0.11.0"),
     r("group", "method", "text", TRUE, FALSE, "Calibration engine: frequentist or bayesian.", "0.11.0"),
-    r("group", "fit_job_id", "varchar(64)", FALSE, TRUE, "Compute job that made the fit of this group and method.", "0.11.0"),
+    r("group", "fit_job_id", "varchar(64)", TRUE, FALSE, "Compute job that made the fit of this group and method. Part of the key: a group fitted in several jobs (plates submitted in batches) has one row per job, and a curve finds its row by its own fit_job_id.", "0.11.0"),
     r("group", "n_curves", "integer", FALSE, TRUE, "Number of curves of the group in this evaluation.", "0.11.0"),
     r("group", "group_json", "jsonb", FALSE, TRUE, "The detail shared by the curves of the group (per-plate parameters, the population terms, the sampler table of the group). A curve finds it by its multiplate_group_id in curve_lookup and its method.", "0.11.0"),
     # ---- calib_diag_pattern: one row per curve, method and pattern ----

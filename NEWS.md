@@ -1,3 +1,11 @@
+# curveRcore 0.17.1
+
+**Correction to 0.17.0 (schema 0.11.1): the key of `calib_diag_group` also holds `fit_job_id`.** The 0.17.0 key was (`run_id`, `multiplate_group_id`, `method`). A fit unit is a group *and a fit job*: plates submitted in batches leave one group whose curves come from several jobs, and each job's fit is assessed on its own. Such a group has two fit units for one method and could not be stored under the 0.17.0 key. (The six production experiments checked for 0.17.0 each had one job per group and method, so the case did not show there; the engine's own test fixture has it.) The key is now (`run_id`, `multiplate_group_id`, `method`, `fit_job_id`), `fit_job_id` is required, and a curve finds its group row by its own `fit_job_id` (`calib_diag_curve.fit_job_id`).
+
+* No other table, grain or rule changes. `group_method` is still the one reviewed exception and the grain test still allows exactly one table at it; the test now checks the four key columns.
+* **Migration.** 0.17.0 was never applied to a database: a database at 0.10.0 or earlier gets the table from the generated script of this release in its final shape. A database that did apply 0.17.0 (none is known) would need `DROP TABLE madi_results.calib_diag_group` (it is empty: nothing writes it before `curveRpatterns` 0.3.0) before the generated script.
+* The 0.17.0 tag and release stay as they are. `curveRpatterns` 0.3.0 requires 0.17.1.
+
 # curveRcore 0.17.0
 
 **CONTRACT CHANGE (a reviewed exception to the basis rule).** In 0.16.0 every stored diagnostic was keyed by `curve_id` and `method`, and the part shared by the curves fitted together was to be COPIED onto each member curve. Measured on six experiments of two production projects, that copy made one run about 340 MB (84% of it the repeated group part: 100 to 160 KB per curve on 15-plate groups, against 0.7 KB of the curve's own slice). The owner decided to store the shared part **once**, keyed by the group.

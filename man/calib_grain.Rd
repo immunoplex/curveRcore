@@ -33,7 +33,7 @@ number that marks it.
 
 \code{basis} is \code{curve_lookup} itself; \code{curve} is one row per \code{curve_id};
 \code{curve_method} is one row per \code{curve_id} and \code{method}; \code{group_method} is one row per
-\code{multiplate_group_id} and \code{method}, a result shared by the curves fitted together and
+\code{multiplate_group_id}, \code{method} and fit job (the fit unit), a result shared by the curves fitted together and
 stored once (\code{calib_diag_group}, 0.11.0, the one reviewed exception); \code{exempt} is not a per-fit
 result (the run header, the card library, settings, the ledger, the raw assay
 tables), with the reason given.

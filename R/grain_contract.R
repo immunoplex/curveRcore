@@ -20,7 +20,7 @@
 
 # grain: "basis" (curve_lookup itself), "curve" (one row per curve_id),
 #        "curve_method" (one row per curve_id and method),
-#        "group_method" (one row per multiplate_group_id and method: a result SHARED by the curves fitted together,
+#        "group_method" (one row per multiplate_group_id, method and fit job (the fit unit): a result SHARED by the curves fitted together,
 #                        stored once instead of copied onto every member curve; 0.11.0, a reviewed exception, see NEWS),
 #        "exempt" (not a per-fit result; reason given)
 # fk:    "declared" (a foreign key to curve_lookup(curve_id) is in the snapshot),
@@ -55,7 +55,7 @@
     g("calib_diag_finding", "curve_method", "declared"),
     g("calib_diag_action", "curve_method", "declared"),
     # ---- per multiplate group and method: the one reviewed exception to curve_id as the key (0.11.0) ----
-    g("calib_diag_group", "group_method", reason = "The detail shared by the curves fitted together, stored once per run, multiplate_group_id and method because copying it onto every member curve made a run 6 to 8 times larger (measured). The curve rows reference it through curve_lookup.multiplate_group_id; no curve_lookup column is copied."),
+    g("calib_diag_group", "group_method", reason = "The detail shared by the curves fitted together, stored once per run, multiplate_group_id, method and fit job because copying it onto every member curve made a run 6 to 8 times larger (measured). The curve rows reference it through curve_lookup.multiplate_group_id; no curve_lookup column is copied."),
     # ---- exemptions, each with its reason ----
     g("calib_diag_run", "exempt", reason = "Run header: metadata of one evaluation (hash, versions, status, stamps). It holds no diagnostic result; every result is keyed by run_id, curve_id and method."),
     g("calib_diag_rules", "exempt", reason = "Reference table: the card library, one row per rule version."),
@@ -105,7 +105,7 @@
 #' @section Grains:
 #' `basis` is `curve_lookup` itself; `curve` is one row per `curve_id`;
 #' `curve_method` is one row per `curve_id` and `method`; `group_method` is one row per
-#' `multiplate_group_id` and `method`, a result shared by the curves fitted together and
+#' `multiplate_group_id`, `method` and fit job (the fit unit), a result shared by the curves fitted together and
 #' stored once (`calib_diag_group`, 0.11.0, the one reviewed exception); `exempt` is not a per-fit
 #' result (the run header, the card library, settings, the ledger, the raw assay
 #' tables), with the reason given.
