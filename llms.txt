@@ -8,6 +8,17 @@ return. All fitting engines consume and produce the same objects, so
 switching between frequentist and Bayesian approaches — or comparing
 them directly — requires no data wrangling.
 
+> **The basis rule.** `curve_id` of `curve_lookup` is the basis of every
+> per-fit result. A table that holds a result about a fit is keyed by
+> `curve_id` (and by `method` where a curve has more than one fit).
+> Nothing is stored at a broader grain, and nothing recreates
+> `curve_lookup` or copies its columns.
+> [`calib_grain()`](https://immunoplex.github.io/curveRcore/reference/calib_grain.md)
+> declares the grain of every table; a test fails when the declaration
+> and the schema disagree. Moving away from `curve_id` as the basis is a
+> major act: it needs a reviewed edit of the declaration, a “Contract
+> change” section in `NEWS.md` and a version number that marks it.
+
 ------------------------------------------------------------------------
 
 ## The curveR ecosystem
@@ -434,14 +445,18 @@ Schema version and the composite manifest of versions behind a result.
 ## Data contract
 
 The registry of the tables the data contract describes (a growing subset
-of the schema), the text of the schema snapshot, a check of a database
-against what a program uses, and a check of rows before they are written
-to the diagnostics tables.
+of the schema), the declared grain of every table (the basis rule:
+curve_id of curve_lookup is the basis of every per-fit result), the text
+of the schema snapshot, a check of a database against what a program
+uses, and a check of rows before they are written to the diagnostics
+tables.
 
 - [`calib_contract()`](https://immunoplex.github.io/curveRcore/reference/calib_contract.md)
   : The data contract: the tables and columns the schema promises
 - [`calib_contract_tables()`](https://immunoplex.github.io/curveRcore/reference/calib_contract_tables.md)
   : The tables of the data contract
+- [`calib_grain()`](https://immunoplex.github.io/curveRcore/reference/calib_grain.md)
+  : The declared grain of every table: the basis rule
 - [`calib_schema_sql()`](https://immunoplex.github.io/curveRcore/reference/calib_schema_sql.md)
   : The text of the installed schema snapshot
 - [`check_schema()`](https://immunoplex.github.io/curveRcore/reference/check_schema.md)

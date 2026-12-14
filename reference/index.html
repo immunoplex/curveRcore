@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.15.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -381,7 +381,7 @@
       </dl></div><div class="section level2">
       <h2 id="data-contract">Data contract<a class="anchor" aria-label="anchor" href="#data-contract"></a></h2>
 
-      <div class="section-desc"><p>The registry of the tables the data contract describes (a growing subset of the schema), the text of the schema snapshot, a check of a database against what a program uses, and a check of rows before they are written to the diagnostics tables.</p></div>
+      <div class="section-desc"><p>The registry of the tables the data contract describes (a growing subset of the schema), the declared grain of every table (the basis rule: curve_id of curve_lookup is the basis of every per-fit result), the text of the schema snapshot, a check of a database against what a program uses, and a check of rows before they are written to the diagnostics tables.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -401,6 +401,13 @@
 
         </dt>
         <dd>The tables of the data contract</dd>
+
+        <dt>
+
+          <code><a href="calib_grain.html">calib_grain()</a></code>
+
+        </dt>
+        <dd>The declared grain of every table: the basis rule</dd>
 
         <dt>
 

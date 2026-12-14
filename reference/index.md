@@ -124,14 +124,18 @@ Schema version and the composite manifest of versions behind a result.
 ## Data contract
 
 The registry of the tables the data contract describes (a growing subset
-of the schema), the text of the schema snapshot, a check of a database
-against what a program uses, and a check of rows before they are written
-to the diagnostics tables.
+of the schema), the declared grain of every table (the basis rule:
+curve_id of curve_lookup is the basis of every per-fit result), the text
+of the schema snapshot, a check of a database against what a program
+uses, and a check of rows before they are written to the diagnostics
+tables.
 
 - [`calib_contract()`](https://immunoplex.github.io/curveRcore/reference/calib_contract.md)
   : The data contract: the tables and columns the schema promises
 - [`calib_contract_tables()`](https://immunoplex.github.io/curveRcore/reference/calib_contract_tables.md)
   : The tables of the data contract
+- [`calib_grain()`](https://immunoplex.github.io/curveRcore/reference/calib_grain.md)
+  : The declared grain of every table: the basis rule
 - [`calib_schema_sql()`](https://immunoplex.github.io/curveRcore/reference/calib_schema_sql.md)
   : The text of the installed schema snapshot
 - [`check_schema()`](https://immunoplex.github.io/curveRcore/reference/check_schema.md)
