@@ -8,15 +8,15 @@
 # check_schema(), the help pages). A test keeps the two in step.
 # =============================================================================
 
-.DIAG_TABLES <- c(run = "calib_diag_run", curve = "calib_diag_curve",
+.DIAG_TABLES <- c(run = "calib_diag_run", curve = "calib_diag_curve", group = "calib_diag_group",
                   pattern = "calib_diag_pattern", finding = "calib_diag_finding",
                   action = "calib_diag_action", rules = "calib_diag_rules",
                   card = "calib_diag_card", topic = "calib_diag_topic")
 
 .diag_contract_rows <- function() {
-  r <- function(table, column, type, key, nullable, description)
+  r <- function(table, column, type, key, nullable, description, added_in = "0.9.0")
     data.frame(table = table, column = column, type = type, key = key, nullable = nullable,
-               added_in = "0.9.0", description = description, stringsAsFactors = FALSE)
+               added_in = added_in, description = description, stringsAsFactors = FALSE)
   rbind(
     # ---- calib_diag_run: one row per evaluation of an experiment (metadata only) ----
     r("run", "run_id", "bigint", TRUE, FALSE, "Identifier of the evaluation, given by the database."),
@@ -51,7 +51,16 @@
     r("curve", "fit_job_id", "varchar(64)", FALSE, TRUE, "Compute job that made the fit the diagnostics describe."),
     r("curve", "is_fallback", "boolean", FALSE, TRUE, "True if the curve was fitted by a fallback model."),
     r("curve", "basis_group_size", "integer", FALSE, TRUE, "Number of curves fitted together with this one (its fit group)."),
-    r("curve", "detail_json", "jsonb", FALSE, TRUE, "The curve's own detail (settings, sampler table, standard strength, per-plate figures) and a copy of the group-level part."),
+    r("curve", "detail_json", "jsonb", FALSE, TRUE, "The curve's own detail (settings, sampler table, standard strength, its own plate's figures). The part shared by the curves fitted together is NOT copied here: it is one row of calib_diag_group (0.11.0)."),
+    # ---- calib_diag_group: the part shared by the curves fitted together, stored ONCE (0.11.0) ----
+    # This is the one diagnostics table that is not keyed by curve_id. It exists because copying the
+    # shared part onto every member curve made a run 6 to 8 times larger (measured on six experiments).
+    r("group", "run_id", "bigint", TRUE, FALSE, "The evaluation (FK to calib_diag_run, deleted with it).", "0.11.0"),
+    r("group", "multiplate_group_id", "uuid", TRUE, FALSE, "The group of curves fitted together, as curve_lookup.multiplate_group_id gives it. Not a foreign key: curve_lookup holds one row per curve, so the value repeats there.", "0.11.0"),
+    r("group", "method", "text", TRUE, FALSE, "Calibration engine: frequentist or bayesian.", "0.11.0"),
+    r("group", "fit_job_id", "varchar(64)", FALSE, TRUE, "Compute job that made the fit of this group and method.", "0.11.0"),
+    r("group", "n_curves", "integer", FALSE, TRUE, "Number of curves of the group in this evaluation.", "0.11.0"),
+    r("group", "group_json", "jsonb", FALSE, TRUE, "The detail shared by the curves of the group (per-plate parameters, the population terms, the sampler table of the group). A curve finds it by its multiplate_group_id in curve_lookup and its method.", "0.11.0"),
     # ---- calib_diag_pattern: one row per curve, method and pattern ----
     r("pattern", "run_id", "bigint", TRUE, FALSE, "The evaluation."),
     r("pattern", "curve_id", "bigint", TRUE, FALSE, "The curve (FK to curve_lookup, and to calib_diag_curve with run_id and method)."),
@@ -148,7 +157,7 @@
 #' Check rows of a diagnostics table before writing them
 #'
 #' Verifies that a data frame destined for one of the stored diagnostics tables
-#' (`calib_diag_run`, `calib_diag_curve`, `calib_diag_pattern`,
+#' (`calib_diag_run`, `calib_diag_curve`, `calib_diag_group`, `calib_diag_pattern`,
 #' `calib_diag_finding`, `calib_diag_action`, or the card library tables
 #' `calib_diag_rules`, `calib_diag_card`, `calib_diag_topic`) contains no column the
 #' contract does not know, has every key and non-nullable column filled, holds only
@@ -156,17 +165,17 @@
 #' Columns the database fills in (`run_id` of a new run, `pattern_row_id`,
 #' `created_at`, `is_current`, `details_pruned`, `published_at`) may be absent.
 #' Every result table is keyed by `curve_id` and `method` (the basis rule, see
-#' [calib_grain()]). Stops
+#' [calib_grain()]), except `calib_diag_group` (keyed by `multiplate_group_id` and `method`). Stops
 #' with a message listing the problems, so a bad batch is caught before it reaches
 #' the database.
 #'
 #' @param x Data frame of rows to be written.
-#' @param table One of `"run"`, `"curve"`, `"pattern"`, `"finding"`, `"action"`,
+#' @param table One of `"run"`, `"curve"`, `"group"`, `"pattern"`, `"finding"`, `"action"`,
 #'   `"rules"`, `"card"`, `"topic"`.
 #' @return `x`, invisibly, if it conforms.
 #' @seealso [calib_contract()]
 #' @export
-validate_diag_table <- function(x, table = c("run", "curve", "pattern", "finding",
+validate_diag_table <- function(x, table = c("run", "curve", "group", "pattern", "finding",
                                              "action", "rules", "card", "topic")) {
   table <- match.arg(table)
   ct <- .diag_contract_rows(); ct <- ct[ct$table == table, , drop = FALSE]

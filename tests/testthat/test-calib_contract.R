@@ -8,7 +8,7 @@ test_that("the registry describes 15 tables with consistent columns and keys", {
   ctr <- calib_contract()
   expect_setequal(unique(ctr$table), c(
     "calib_weights", "calib_weights_fit", "calib_controls", "calib_standards", "control_reference",
-    "calib_diag_run", "calib_diag_curve", "calib_diag_pattern",
+    "calib_diag_run", "calib_diag_curve", "calib_diag_group", "calib_diag_pattern",
     "calib_diag_finding", "calib_diag_action", "calib_diag_rules", "calib_diag_card", "calib_diag_topic",
     "schema_migrations", "calib_schema_help"))
   expect_false(anyDuplicated(ctr[c("table", "column")]) > 0)
@@ -26,7 +26,7 @@ test_that("the registry describes 15 tables with consistent columns and keys", {
   expect_equal(nrow(calib_contract("calib_diag_run")), 25L)
   expect_error(calib_contract("no_such_table"), "not a table of the data contract")
   tb <- calib_contract_tables()
-  expect_equal(nrow(tb), 15L)
+  expect_equal(nrow(tb), 16L)
   expect_equal(sort(unique(tb$kind)), c("help", "ledger", "reference", "result"))
   expect_equal(tb$n_columns[tb$table == "calib_diag_card"], 10L)
   expect_equal(nrow(calib_contract_tables(kind = "reference")), 4L)

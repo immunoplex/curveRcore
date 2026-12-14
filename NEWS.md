@@ -1,3 +1,15 @@
+# curveRcore 0.17.0
+
+**CONTRACT CHANGE (a reviewed exception to the basis rule).** In 0.16.0 every stored diagnostic was keyed by `curve_id` and `method`, and the part shared by the curves fitted together was to be COPIED onto each member curve. Measured on six experiments of two production projects, that copy made one run about 340 MB (84% of it the repeated group part: 100 to 160 KB per curve on 15-plate groups, against 0.7 KB of the curve's own slice). The owner decided to store the shared part **once**, keyed by the group.
+
+* **New table `calib_diag_group`** (schema 0.11.0): one row per (`run_id`, `multiplate_group_id`, `method`), with `fit_job_id`, `n_curves` and `group_json`. It is deleted with its run. A curve finds its group through `curve_lookup.multiplate_group_id` and its `method`; `multiplate_group_id` is not a foreign key because `curve_lookup` holds one row per curve. Checked on production: every (group, method) among the best fits has exactly one fit job, no group spans experiments, and no curve lacks a group id.
+* **`calib_diag_curve.detail_json` is the curve's own slice only** (its description changes; no column changes). Every other diagnostics table is unchanged and keyed by `curve_id` and `method`.
+* **`calib_grain()` gains a grain, `group_method`, with exactly one table.** `test-grain_contract.R` fails if any other table takes that grain, if `calib_diag_group` gains a `curve_id` column, if it copies a `curve_lookup` column, or if the curve table carries the group id. The pinned digest changes in this commit. The earlier statement "nothing is stored at a broader grain" now reads "with one reviewed exception".
+* **`validate_diag_table()` accepts `"group"`.**
+* **Migration.** Additive: the generated script creates the table and its index; no data script is needed. Rehearsed from the 0.16.0 snapshot: 11 executable statements, no REVIEW block, `schema_drift()` reports nothing, and the fingerprint matches the snapshot.
+* **The schema is 0.11.0.** The move of the older schema help notes (decision 38 of the pattern worker design note) shifts to 0.18.0.
+* Only one stored run is kept per experiment (the worker prunes to the current run); this is a worker setting, not part of the contract. `curveRpatterns` writes the group rows from 0.3.0.
+
 # curveRcore 0.16.0
 
 **CONTRACT CHANGE.** The basis rule is now stated, declared for every table and tested: **`curve_id` of `curve_lookup` is the basis of every per-fit result.** A table that holds a result about a fit is keyed by `curve_id` (and by `method` where a curve has more than one fit). Nothing is stored at a broader grain, and nothing recreates `curve_lookup` or copies its columns. Moving away from `curve_id` as the basis is a major act: it needs a reviewed edit of the declaration, a "Contract change" section in this file and a version number that marks it.

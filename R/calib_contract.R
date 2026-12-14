@@ -16,7 +16,7 @@
   sample = "calib_weights", fit = "calib_weights_fit",
   controls = "calib_controls", standards = "calib_standards",
   control_reference = "control_reference",
-  run = "calib_diag_run", curve = "calib_diag_curve", pattern = "calib_diag_pattern",
+  run = "calib_diag_run", curve = "calib_diag_curve", group = "calib_diag_group", pattern = "calib_diag_pattern",
   finding = "calib_diag_finding", action = "calib_diag_action",
   rules = "calib_diag_rules", card = "calib_diag_card", topic = "calib_diag_topic",
   ledger = "schema_migrations", help = "calib_schema_help")
@@ -33,6 +33,7 @@
     i("control_reference", "reference", "Assigned values and limits of the control materials."),
     i("run", "result", "One row per evaluation of an experiment by the fit diagnostics."),
     i("curve", "result", "One row per curve and method of an evaluation, with the curve's detail."),
+    i("group", "result", "The detail shared by the curves fitted together, one row per run, multiplate group and method (0.11.0; the one diagnostics table not keyed by curve_id)."),
     i("pattern", "result", "One row per curve, method and pattern."),
     i("finding", "result", "One row per curve, method and finding of the fit diagnostic report."),
     i("action", "result", "One row per curve, method and action of the experiment's strategy."),

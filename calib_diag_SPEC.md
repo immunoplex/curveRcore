@@ -1,6 +1,6 @@
-# Stored fit diagnostics and pattern results (schema 0.9.0; reshaped in 0.10.0)
+# Stored fit diagnostics and pattern results (schema 0.9.0; reshaped in 0.10.0; group table in 0.11.0)
 
-> **The basis rule.** `curve_id` of `curve_lookup` is the basis of every per-fit result. A table that holds a result about a fit is keyed by `curve_id` (and by `method` where a curve has more than one fit). Nothing is stored at a broader grain, and nothing recreates `curve_lookup` or copies its columns. `calib_grain()` declares the grain of every table; a test fails when the declaration and the schema disagree. Moving away from `curve_id` as the basis is a major act: it needs a reviewed edit of the declaration, a "Contract change" section in `NEWS.md` and a version number that marks it.
+> **The basis rule.** `curve_id` of `curve_lookup` is the basis of every per-fit result. A table that holds a result about a fit is keyed by `curve_id` (and by `method` where a curve has more than one fit). Nothing is stored at a broader grain, with ONE reviewed exception (0.11.0): `calib_diag_group` holds the part shared by the curves fitted together once per run, `multiplate_group_id` and `method`, instead of copying it onto every member curve. Nothing recreates `curve_lookup` or copies its columns. `calib_grain()` declares the grain of every table; a test fails when the declaration and the schema disagree. Moving away from `curve_id` as the basis is a major act: it needs a reviewed edit of the declaration, a "Contract change" section in `NEWS.md` and a version number that marks it.
 
 **0.10.0 (curveRcore 0.16.0, a contract change).** Every diagnostic is per curve and method; the tables keyed by fit unit (`calib_diag_unit`, `calib_diag_unit_curve`) were removed. The table list and decisions 1 and 6 below describe the 0.10.0 shape; the unit-keyed text of the 0.9.0 design is superseded.
 
@@ -22,6 +22,7 @@ Result tables, written for each evaluation:
 |---|---|---|
 | `calib_diag_run` | evaluation of an experiment (metadata only: hash, versions, status, the four stamps) | `run_id` (given by the database) |
 | `calib_diag_curve` | curve and method of an evaluation, with the curve's detail | (`run_id`, `curve_id`, `method`) |
+| `calib_diag_group` | run, multiplate group and method: the detail shared by the curves fitted together, stored once (0.11.0; **the one table not keyed by `curve_id`**) | (`run_id`, `multiplate_group_id`, `method`); a curve finds it through `curve_lookup.multiplate_group_id`; no foreign key to `curve_lookup` |
 | `calib_diag_pattern` | curve, method and pattern | (`run_id`, `curve_id`, `method`, `pattern`); `basis` is `curve` or `fit group` |
 | `calib_diag_finding` | curve, method and finding | (`run_id`, `curve_id`, `method`, `finding`); `basis` is `curve`, `fit group` or `experiment` |
 | `calib_diag_action` | curve, method and strategy action | (`run_id`, `curve_id`, `method`, `priority`, `action`) |

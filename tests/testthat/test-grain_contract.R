@@ -30,7 +30,7 @@ test_that("every table of the snapshot has a declared grain, and every declared 
   snap <- snapshot_tables(); g <- calib_grain()
   expect_false(anyDuplicated(g$table) > 0)
   expect_setequal(names(snap), g$table)
-  expect_true(all(g$grain %in% c("basis", "curve", "curve_method", "exempt")))
+  expect_true(all(g$grain %in% c("basis", "curve", "curve_method", "group_method", "exempt")))
   expect_equal(sum(g$grain == "basis"), 1L)
   expect_identical(g$table[g$grain == "basis"], "curve_lookup")
   # an exemption always says why
@@ -79,11 +79,27 @@ test_that("every diagnostics result table is keyed by run_id, curve_id and metho
   expect_false(any(c("calib_diag_unit", "calib_diag_unit_curve") %in% calib_grain()$table))
 })
 
+test_that("the one table not keyed by curve_id is calib_diag_group, keyed by run, multiplate group and method", {
+  snap <- snapshot_tables(); g <- calib_grain(); ctr <- calib_contract()
+  gm <- g[g$grain == "group_method", ]
+  # a reviewed exception (0.11.0): a second table at this grain needs its own reviewed edit of this test
+  expect_identical(gm$table, "calib_diag_group")
+  expect_true(nzchar(gm$reason))
+  cols <- snap$calib_diag_group$columns
+  expect_true(all(c("run_id", "multiplate_group_id", "method") %in% cols))
+  expect_false("curve_id" %in% cols)                       # it is not a per-curve table, and does not pretend to be
+  expect_identical(gm$copies_lookup, "")                   # nothing of curve_lookup is copied (the key is the group id itself)
+  k <- ctr$column[ctr$table == "calib_diag_group" & ctr$key]
+  expect_setequal(k, c("run_id", "multiplate_group_id", "method"))
+  # the curve rows do not carry the group: detail_json is the curve's slice, the group is found through curve_lookup
+  expect_false("multiplate_group_id" %in% snap$calib_diag_curve$columns)
+})
+
 test_that("the declaration is pinned: changing a grain changes this digest, in a reviewed commit", {
   g <- calib_grain()
   txt <- paste(sprintf("%s|%s|%s|%s", g$table, g$grain, g$fk_to_lookup, g$copies_lookup), collapse = "\n")
   # bytes written without a platform line ending, so the digest is the same on every system
   f <- tempfile(); on.exit(unlink(f)); writeBin(charToRaw(txt), f)
-  expect_identical(unname(tools::md5sum(f)), "9d7ce4710710d051452c96236c6caa90",
+  expect_identical(unname(tools::md5sum(f)), "a9bfc9c52340a84589e54195b1b96dbe",
                    info = paste("The declared grain changed. If that is intended: a Contract change section in NEWS.md, a version that marks it, and this digest updated in the same commit. Got:", unname(tools::md5sum(f))))
 })

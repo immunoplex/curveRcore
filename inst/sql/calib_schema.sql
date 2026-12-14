@@ -725,6 +725,11 @@ ALTER SEQUENCE madi_results.calib_settings_calib_settings_id_seq
 -- tables are keyed by (run_id, curve_id, method). Facts that belong to a whole
 -- fit group or experiment are COPIED onto each member curve with a basis
 -- column. No column of curve_lookup is copied. calib_diag_run is metadata only.
+-- 0.11.0 (curveRcore 0.17.0, a CONTRACT CHANGE): the part shared by the curves of a
+-- fit group is no longer copied onto every member curve (that made a run 6 to 8
+-- times larger); it is stored ONCE in calib_diag_group, keyed by (run_id,
+-- multiplate_group_id, method). This is the one diagnostics table not keyed by
+-- curve_id. The curve rows keep only the curve's own slice.
 -- The diagnostics tables are written by the worker in one pass per experiment,
 -- under one run_id; the three reference tables hold the card library per
 -- published rule version; the app reads all of them like any other calib_*
@@ -787,6 +792,24 @@ CREATE TABLE IF NOT EXISTS madi_results.calib_diag_curve (
 );
 CREATE INDEX IF NOT EXISTS ix_calib_diag_curve_curve
     ON madi_results.calib_diag_curve USING btree (curve_id);
+
+-- The detail shared by the curves fitted together, stored ONCE per run, multiplate group and method
+-- (0.11.0). The one diagnostics table that is not keyed by curve_id: copying this part onto every member
+-- curve made a run 6 to 8 times larger. A curve finds its group by curve_lookup.multiplate_group_id.
+-- multiplate_group_id is not a foreign key: curve_lookup has one row per curve, so the value repeats there.
+CREATE TABLE IF NOT EXISTS madi_results.calib_diag_group (
+    run_id bigint NOT NULL,
+    multiplate_group_id uuid NOT NULL,
+    method text NOT NULL,
+    fit_job_id character varying(64),
+    n_curves integer,
+    group_json jsonb,
+    CONSTRAINT calib_diag_group_pkey PRIMARY KEY (run_id, multiplate_group_id, method),
+    CONSTRAINT calib_diag_group_run_id_fkey FOREIGN KEY (run_id) REFERENCES madi_results.calib_diag_run(run_id) ON DELETE CASCADE,
+    CONSTRAINT calib_diag_group_method_chk CHECK (method = ANY (ARRAY['frequentist'::text, 'bayesian'::text]))
+);
+CREATE INDEX IF NOT EXISTS ix_calib_diag_group_group
+    ON madi_results.calib_diag_group USING btree (multiplate_group_id);
 
 -- One row per curve, method and pattern. basis says where the result came from.
 CREATE TABLE IF NOT EXISTS madi_results.calib_diag_pattern (
@@ -931,7 +954,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_calib_schema_help_note
 
 
 -- ============================================================================
--- Schema version (0.10.0). One row per component and version applied; the
+-- Schema version (0.11.0). One row per component and version applied; the
 -- latest row per component is the version in force. Shown by I-SPI and carried
 -- in the release manifest. Applying this file records its own version; it must
 -- equal curveRcore::calib_schema_version() (a package test checks this).
@@ -946,13 +969,13 @@ CREATE TABLE IF NOT EXISTS madi_results.schema_version (
 );
 
 INSERT INTO madi_results.schema_version (component, version, description)
-VALUES ('calib_schema', '0.10.0',
-        'curveRcore calib_* contract: every stored fit diagnostic is per curve_id and method (contract change); card library, schema ledger and schema help')
+VALUES ('calib_schema', '0.11.0',
+        'curveRcore calib_* contract: every stored fit diagnostic is per curve_id and method, except the part shared by a fit group, stored once in calib_diag_group (contract change); card library, schema ledger and schema help')
 ON CONFLICT (component, version) DO NOTHING;
 
 -- The ledger: this load is the first row. The snapshot's own hash cannot be written
 -- into the file it hashes, so it is NULL here (the release carries SHA256SUMS).
 INSERT INTO madi_results.schema_migrations (kind, schema_version, curvercore_version, note)
-SELECT 'snapshot', '0.10.0', '0.16.0', 'loaded from calib_schema.sql'
+SELECT 'snapshot', '0.11.0', '0.17.0', 'loaded from calib_schema.sql'
 WHERE NOT EXISTS (SELECT 1 FROM madi_results.schema_migrations
-                  WHERE kind = 'snapshot' AND schema_version = '0.10.0');
+                  WHERE kind = 'snapshot' AND schema_version = '0.11.0');
