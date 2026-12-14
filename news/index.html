@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,9 +33,25 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.16.0/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.17.0" id="curvercore-0170">curveRcore 0.17.0<a class="anchor" aria-label="anchor" href="#curvercore-0170"></a></h2>
+<p><strong>CONTRACT CHANGE (a reviewed exception to the basis rule).</strong> In 0.16.0 every stored diagnostic was keyed by <code>curve_id</code> and <code>method</code>, and the part shared by the curves fitted together was to be COPIED onto each member curve. Measured on six experiments of two production projects, that copy made one run about 340 MB (84% of it the repeated group part: 100 to 160 KB per curve on 15-plate groups, against 0.7 KB of the curve’s own slice). The owner decided to store the shared part <strong>once</strong>, keyed by the group.</p>
+<ul><li>
+<strong>New table <code>calib_diag_group</code></strong> (schema 0.11.0): one row per (<code>run_id</code>, <code>multiplate_group_id</code>, <code>method</code>), with <code>fit_job_id</code>, <code>n_curves</code> and <code>group_json</code>. It is deleted with its run. A curve finds its group through <code>curve_lookup.multiplate_group_id</code> and its <code>method</code>; <code>multiplate_group_id</code> is not a foreign key because <code>curve_lookup</code> holds one row per curve. Checked on production: every (group, method) among the best fits has exactly one fit job, no group spans experiments, and no curve lacks a group id.</li>
+<li>
+<strong><code>calib_diag_curve.detail_json</code> is the curve’s own slice only</strong> (its description changes; no column changes). Every other diagnostics table is unchanged and keyed by <code>curve_id</code> and <code>method</code>.</li>
+<li>
+<strong><code><a href="../reference/calib_grain.html">calib_grain()</a></code> gains a grain, <code>group_method</code>, with exactly one table.</strong> <code>test-grain_contract.R</code> fails if any other table takes that grain, if <code>calib_diag_group</code> gains a <code>curve_id</code> column, if it copies a <code>curve_lookup</code> column, or if the curve table carries the group id. The pinned digest changes in this commit. The earlier statement “nothing is stored at a broader grain” now reads “with one reviewed exception”.</li>
+<li><strong><code><a href="../reference/validate_diag_table.html">validate_diag_table()</a></code> accepts <code>"group"</code>.</strong></li>
+<li>
+<strong>Migration.</strong> Additive: the generated script creates the table and its index; no data script is needed. Rehearsed from the 0.16.0 snapshot: 11 executable statements, no REVIEW block, <code><a href="../reference/schema_drift.html">schema_drift()</a></code> reports nothing, and the fingerprint matches the snapshot.</li>
+<li>
+<strong>The schema is 0.11.0.</strong> The move of the older schema help notes (decision 38 of the pattern worker design note) shifts to 0.18.0.</li>
+<li>Only one stored run is kept per experiment (the worker prunes to the current run); this is a worker setting, not part of the contract. <code>curveRpatterns</code> writes the group rows from 0.3.0.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.16.0" id="curvercore-0160">curveRcore 0.16.0<a class="anchor" aria-label="anchor" href="#curvercore-0160"></a></h2>
 <p><strong>CONTRACT CHANGE.</strong> The basis rule is now stated, declared for every table and tested: <strong><code>curve_id</code> of <code>curve_lookup</code> is the basis of every per-fit result.</strong> A table that holds a result about a fit is keyed by <code>curve_id</code> (and by <code>method</code> where a curve has more than one fit). Nothing is stored at a broader grain, and nothing recreates <code>curve_lookup</code> or copies its columns. Moving away from <code>curve_id</code> as the basis is a major act: it needs a reviewed edit of the declaration, a “Contract change” section in this file and a version number that marks it.</p>

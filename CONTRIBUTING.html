@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,7 +33,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Contributing to the curveR ecosystem</h1>
-      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/v0.16.0/CONTRIBUTING.md" class="external-link"><code>CONTRIBUTING.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/immunoplex/curveRcore/blob/main/CONTRIBUTING.md" class="external-link"><code>CONTRIBUTING.md</code></a></small>
     </div>
 
 <div id="contributing-to-the-curver-ecosystem" class="section level1">
@@ -41,7 +41,7 @@
 <p>This document governs <strong>all four packages</strong>: <code>curveRcore</code>, <code>curveRfreq</code>, <code>curveRbayes</code>, and <code>curveRweights</code>, plus the <code>curveR</code> hub. It is the single source of truth for the conventions every contribution must follow. The canonical copy lives in the hub repo (<code>github.com/immunoplex/curveR</code>); each spoke either vendors a copy or links to it from its own <code>CONTRIBUTING.md</code> stub. If a spoke copy and this one ever disagree, <strong>this one wins</strong>.</p>
 <p>Org: <code>immunoplex</code>. Hub site: <a href="https://immunoplex.github.io/curveR" class="external-link uri">https://immunoplex.github.io/curveR</a>.</p>
 <blockquote>
-<p><strong>The basis rule.</strong> <code>curve_id</code> of <code>curve_lookup</code> is the basis of every per-fit result. A table that holds a result about a fit is keyed by <code>curve_id</code> (and by <code>method</code> where a curve has more than one fit). Nothing is stored at a broader grain, and nothing recreates <code>curve_lookup</code> or copies its columns. <code><a href="reference/calib_grain.html">calib_grain()</a></code> declares the grain of every table; a test fails when the declaration and the schema disagree. Moving away from <code>curve_id</code> as the basis is a major act: it needs a reviewed edit of the declaration, a “Contract change” section in <code>NEWS.md</code> and a version number that marks it.</p>
+<p><strong>The basis rule.</strong> <code>curve_id</code> of <code>curve_lookup</code> is the basis of every per-fit result. A table that holds a result about a fit is keyed by <code>curve_id</code> (and by <code>method</code> where a curve has more than one fit). Nothing is stored at a broader grain, with ONE reviewed exception (0.11.0): <code>calib_diag_group</code> holds the part shared by the curves fitted together once per run, <code>multiplate_group_id</code> and <code>method</code>, instead of copying it onto every member curve. Nothing recreates <code>curve_lookup</code> or copies its columns. <code><a href="reference/calib_grain.html">calib_grain()</a></code> declares the grain of every table; a test fails when the declaration and the schema disagree. Moving away from <code>curve_id</code> as the basis is a major act: it needs a reviewed edit of the declaration, a “Contract change” section in <code>NEWS.md</code> and a version number that marks it.</p>
 </blockquote>
 <hr><div class="section level2">
 <h2 id="id_1-what-the-ecosystem-is">1. What the ecosystem is<a class="anchor" aria-label="anchor" href="#id_1-what-the-ecosystem-is"></a></h2>

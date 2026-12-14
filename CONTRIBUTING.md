@@ -13,7 +13,10 @@ Org: `immunoplex`. Hub site: <https://immunoplex.github.io/curveR>.
 > **The basis rule.** `curve_id` of `curve_lookup` is the basis of every
 > per-fit result. A table that holds a result about a fit is keyed by
 > `curve_id` (and by `method` where a curve has more than one fit).
-> Nothing is stored at a broader grain, and nothing recreates
+> Nothing is stored at a broader grain, with ONE reviewed exception
+> (0.11.0): `calib_diag_group` holds the part shared by the curves
+> fitted together once per run, `multiplate_group_id` and `method`,
+> instead of copying it onto every member curve. Nothing recreates
 > `curve_lookup` or copies its columns.
 > [`calib_grain()`](https://immunoplex.github.io/curveRcore/reference/calib_grain.md)
 > declares the grain of every table; a test fails when the declaration

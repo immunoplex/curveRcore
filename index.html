@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="index.html">curveRcore</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.16.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.17.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,7 +60,7 @@
 <p><strong>curveRcore</strong> is the shared engine of the curveR suite. It provides the forward models, preprocessing pipelines, analytical inverses and gradients, eligibility gating, detection limits, and the <code>calibration_result</code> S3 class that both <code>curveRfreq</code> and <code>curveRbayes</code> return. All fitting engines consume and produce the same objects, so switching between frequentist and Bayesian approaches — or comparing them directly — requires no data wrangling.</p>
 </div>
 <blockquote>
-<p><strong>The basis rule.</strong> <code>curve_id</code> of <code>curve_lookup</code> is the basis of every per-fit result. A table that holds a result about a fit is keyed by <code>curve_id</code> (and by <code>method</code> where a curve has more than one fit). Nothing is stored at a broader grain, and nothing recreates <code>curve_lookup</code> or copies its columns. <code><a href="reference/calib_grain.html">calib_grain()</a></code> declares the grain of every table; a test fails when the declaration and the schema disagree. Moving away from <code>curve_id</code> as the basis is a major act: it needs a reviewed edit of the declaration, a “Contract change” section in <code>NEWS.md</code> and a version number that marks it.</p>
+<p><strong>The basis rule.</strong> <code>curve_id</code> of <code>curve_lookup</code> is the basis of every per-fit result. A table that holds a result about a fit is keyed by <code>curve_id</code> (and by <code>method</code> where a curve has more than one fit). Nothing is stored at a broader grain, with ONE reviewed exception (0.11.0): <code>calib_diag_group</code> holds the part shared by the curves fitted together once per run, <code>multiplate_group_id</code> and <code>method</code>, instead of copying it onto every member curve. Nothing recreates <code>curve_lookup</code> or copies its columns. <code><a href="reference/calib_grain.html">calib_grain()</a></code> declares the grain of every table; a test fails when the declaration and the schema disagree. Moving away from <code>curve_id</code> as the basis is a major act: it needs a reviewed edit of the declaration, a “Contract change” section in <code>NEWS.md</code> and a version number that marks it.</p>
 </blockquote>
 <hr>
 <div class="section level2">

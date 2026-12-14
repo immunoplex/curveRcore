@@ -3,15 +3,16 @@
 **`curve_id` of `curve_lookup` is the basis of every per-fit result.** A
 table that holds a result about a fit is keyed by `curve_id` (and by
 `method` where a curve has more than one fit). Nothing is stored at a
-broader grain, and nothing recreates `curve_lookup` or copies its
-columns. This function returns the grain declared for every table of the
-schema snapshot; a test fails when a table has no declared grain, when a
-table declared per curve lacks `curve_id` (or `method`), when a table
-with a `curve_id` column is declared an exemption, when the foreign key
-to `curve_lookup` differs from what is recorded, when a table copies a
-column of `curve_lookup` that is not recorded, and when the declaration
-changes without the pinned digest in the test changing in the same
-commit.
+broader grain, with ONE reviewed exception (`calib_diag_group`, 0.11.0:
+the part shared by a fit group, stored once), and nothing recreates
+`curve_lookup` or copies its columns. This function returns the grain
+declared for every table of the schema snapshot; a test fails when a
+table has no declared grain, when a table declared per curve lacks
+`curve_id` (or `method`), when a table with a `curve_id` column is
+declared an exemption, when the foreign key to `curve_lookup` differs
+from what is recorded, when a table copies a column of `curve_lookup`
+that is not recorded, and when the declaration changes without the
+pinned digest in the test changing in the same commit.
 
 ## Usage
 
@@ -34,9 +35,12 @@ reviewed edit of the declaration, a "Contract change" section in
 ## Grains
 
 `basis` is `curve_lookup` itself; `curve` is one row per `curve_id`;
-`curve_method` is one row per `curve_id` and `method`; `exempt` is not a
-per-fit result (the run header, the card library, settings, the ledger,
-the raw assay tables), with the reason given.
+`curve_method` is one row per `curve_id` and `method`; `group_method` is
+one row per `multiplate_group_id` and `method`, a result shared by the
+curves fitted together and stored once (`calib_diag_group`, 0.11.0, the
+one reviewed exception); `exempt` is not a per-fit result (the run
+header, the card library, settings, the ledger, the raw assay tables),
+with the reason given.
 
 ## Foreign keys
 
@@ -55,8 +59,8 @@ change that needs a check of the production data first.
 ``` r
 table(calib_grain()$grain)
 #> 
-#>        basis        curve curve_method       exempt 
-#>            1            1           18           29 
+#>        basis        curve curve_method       exempt group_method 
+#>            1            1           18           29            1 
 calib_grain()[calib_grain()$grain == "exempt", c("table", "reason")][1:3, ]
 #>                 table
 #> 21 annotation_analyte
