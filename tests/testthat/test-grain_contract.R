@@ -79,7 +79,7 @@ test_that("every diagnostics result table is keyed by run_id, curve_id and metho
   expect_false(any(c("calib_diag_unit", "calib_diag_unit_curve") %in% calib_grain()$table))
 })
 
-test_that("the one table not keyed by curve_id is calib_diag_group, keyed by run, multiplate group and method", {
+test_that("the one table not keyed by curve_id is calib_diag_group, keyed by run, multiplate group, method and fit job", {
   snap <- snapshot_tables(); g <- calib_grain(); ctr <- calib_contract()
   gm <- g[g$grain == "group_method", ]
   # a reviewed exception (0.11.0): a second table at this grain needs its own reviewed edit of this test
@@ -90,7 +90,7 @@ test_that("the one table not keyed by curve_id is calib_diag_group, keyed by run
   expect_false("curve_id" %in% cols)                       # it is not a per-curve table, and does not pretend to be
   expect_identical(gm$copies_lookup, "")                   # nothing of curve_lookup is copied (the key is the group id itself)
   k <- ctr$column[ctr$table == "calib_diag_group" & ctr$key]
-  expect_setequal(k, c("run_id", "multiplate_group_id", "method"))
+  expect_setequal(k, c("run_id", "multiplate_group_id", "method", "fit_job_id"))
   # the curve rows do not carry the group: detail_json is the curve's slice, the group is found through curve_lookup
   expect_false("multiplate_group_id" %in% snap$calib_diag_curve$columns)
 })

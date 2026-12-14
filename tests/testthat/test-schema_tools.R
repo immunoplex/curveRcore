@@ -243,11 +243,12 @@ test_that("the tables added in 0.9.0 and reshaped in 0.10.0 exist and enforce th
   refuse("INSERT INTO madi_results.schema_migrations (kind, schema_version) VALUES ('other', '0.9.0');", "check")
   # the group table (0.11.0): keyed by run, multiplate group and method; no curve_id, no foreign key to curve_lookup
   G1 <- "00000000-0000-0000-0000-000000000001"
-  expect_equal(run(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method, n_curves, group_json) VALUES (1, '%s', 'frequentist', 2, '{}');", G1))$status, 0L)
-  refuse(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method) VALUES (1, '%s', 'frequentist');", G1), "duplicate key|unique")
-  expect_equal(run(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method) VALUES (1, '%s', 'bayesian');", G1))$status, 0L)   # the other method is its own row
-  refuse(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method) VALUES (1, '%s', 'other');", G1), "check")
-  refuse(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method) VALUES (99, '%s', 'frequentist');", G1), "foreign key|violates")
+  expect_equal(run(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method, fit_job_id, n_curves, group_json) VALUES (1, '%s', 'frequentist', 'J1', 2, '{}');", G1))$status, 0L)
+  expect_equal(run(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method, fit_job_id) VALUES (1, '%s', 'frequentist', 'J2');", G1))$status, 0L)   # a second job of the same group is its own row
+  refuse(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method, fit_job_id) VALUES (1, '%s', 'frequentist', 'J1');", G1), "duplicate key|unique")
+  expect_equal(run(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method, fit_job_id) VALUES (1, '%s', 'bayesian', 'J1');", G1))$status, 0L)   # the other method is its own row
+  refuse(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method, fit_job_id) VALUES (1, '%s', 'other', 'J1');", G1), "check")
+  refuse(sprintf("INSERT INTO madi_results.calib_diag_group (run_id, multiplate_group_id, method, fit_job_id) VALUES (99, '%s', 'frequentist', 'J1');", G1), "foreign key|violates")
   # deleting a run removes its children
   expect_equal(run("DELETE FROM madi_results.calib_diag_run WHERE run_id = 1;")$status, 0L)
   n <- DBI::dbGetQuery(con, paste("SELECT (SELECT count(*) FROM madi_results.calib_diag_curve) +",
