@@ -82,7 +82,8 @@ test_that("every diagnostics result table is keyed by run_id, curve_id and metho
 test_that("the declaration is pinned: changing a grain changes this digest, in a reviewed commit", {
   g <- calib_grain()
   txt <- paste(sprintf("%s|%s|%s|%s", g$table, g$grain, g$fk_to_lookup, g$copies_lookup), collapse = "\n")
-  f <- tempfile(); on.exit(unlink(f)); writeLines(txt, f, useBytes = TRUE)
-  expect_identical(unname(tools::md5sum(f)), "c71972442df18f1c30bf6d9747be4b95",
+  # bytes written without a platform line ending, so the digest is the same on every system
+  f <- tempfile(); on.exit(unlink(f)); writeBin(charToRaw(txt), f)
+  expect_identical(unname(tools::md5sum(f)), "9d7ce4710710d051452c96236c6caa90",
                    info = paste("The declared grain changed. If that is intended: a Contract change section in NEWS.md, a version that marks it, and this digest updated in the same commit. Got:", unname(tools::md5sum(f))))
 })

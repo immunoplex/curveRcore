@@ -118,7 +118,7 @@
 #' @export
 calib_grain <- function() {
   x <- .grain_rows()
-  x <- x[order(x$grain != "basis", x$grain, x$table), , drop = FALSE]
+  x <- x[order(x$grain != "basis", x$grain, x$table, method = "radix"), , drop = FALSE]
   rownames(x) <- NULL
   x
 }
